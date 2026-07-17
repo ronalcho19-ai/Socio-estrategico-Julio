@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Comercial de Cumplimiento de Clientes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#10151a;
+  --panel:#171e24;
+  --panel-2:#1d252c;
+  --border:#2a333b;
+  --border-soft:#232b32;
+  --text:#e9eef1;
+  --text-dim:#8a97a1;
+  --text-faint:#5f6b74;
+  --accent:#3E7CB1;
+  --accent-soft:#3E7CB122;
+  --accent-2:#5FA8A0;
+  --verde:#34A853;
+  --verde-bg:#34A85320;
+  --amarillo:#F4B400;
+  --amarillo-bg:#F4B40020;
+  --rojo:#E4483C;
+  --rojo-bg:#E4483C20;
+  --radius:10px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    linear-gradient(180deg, rgba(62,124,177,0.04), transparent 300px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 40px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 40px),
+    var(--bg);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  padding-bottom:60px;
+}
+.mono{font-family:'IBM Plex Mono',monospace;}
+.eyebrow{
+  font-family:'Oswald',sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  font-size:11px;
+  color:var(--accent-2);
+  font-weight:500;
+}
+h1,h2,h3{font-family:'Oswald',sans-serif;margin:0;letter-spacing:.01em;}
+
+/* ---------- header ---------- */
+header{
+  position:sticky; top:0; z-index:50;
+  background:rgba(16,21,26,0.92);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+  padding:16px 32px;
+}
+.header-row{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; max-width:1440px; margin:0 auto;}
+.brand{display:flex; align-items:center; gap:14px;}
+.brand-mark{
+  width:42px;height:42px;border-radius:8px;
+  border:1.5px solid var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Oswald',sans-serif;font-weight:700;font-size:15px;color:var(--accent);
+  background:var(--accent-soft);
+  flex-shrink:0;
+}
+h1{font-size:19px;font-weight:600;color:var(--text);}
+.subtitle{font-size:12px;color:var(--text-dim);margin-top:2px;}
+.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+select{
+  background:var(--panel-2); color:var(--text); border:1px solid var(--border);
+  border-radius:7px; padding:9px 14px; font-family:'Inter',sans-serif; font-size:13px;
+  min-width:190px; cursor:pointer;
+}
+select:focus{outline:2px solid var(--accent); outline-offset:1px;}
+.btn-reset{
+  background:transparent;border:1px solid var(--border); color:var(--text-dim);
+  border-radius:7px;padding:9px 14px;font-size:13px;cursor:pointer;font-family:'Inter',sans-serif;
+  transition:border-color .15s, color .15s;
+}
+.btn-reset:hover{border-color:var(--accent);color:var(--accent-2);}
+.filter-tag{
+  font-size:11px;color:var(--text-faint);
+}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1440px;margin:0 auto;padding:28px 32px 0;}
+.section{margin-top:44px;}
+.section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:18px;}
+.section-num{
+  font-family:'Oswald',sans-serif;font-size:13px;font-weight:600;color:var(--bg);
+  background:var(--accent); border-radius:5px; padding:3px 9px; letter-spacing:.05em;
+}
+.section-title{font-size:20px;font-weight:600;}
+.section-desc{font-size:12.5px;color:var(--text-dim); margin-top:4px; max-width:760px;}
+
+/* ---------- KPI cards ---------- */
+.kpi-grid{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(178px,1fr)); gap:12px;
+}
+.kpi-card{
+  background:var(--panel); border:1px solid var(--border); border-radius:var(--radius);
+  padding:16px 18px; position:relative; overflow:hidden;
+}
+.kpi-card::before{
+  content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--accent-color,var(--accent));
+}
+.kpi-label{font-size:11px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.06em; font-weight:500;}
+.kpi-value{font-family:'IBM Plex Mono',monospace; font-size:30px; font-weight:600; margin-top:8px; line-height:1;}
+.kpi-sub{font-size:11px; color:var(--text-faint); margin-top:6px;}
+
+/* ---------- hero gauge ---------- */
+.hero{
+  display:grid; grid-template-columns:auto 1fr; gap:36px; align-items:center;
+  background:linear-gradient(135deg, var(--panel), var(--panel-2));
+  border:1px solid var(--border); border-radius:14px; padding:26px 32px; margin-top:26px;
+}
+.hero-text{}
+.hero-eyebrow{font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:.16em; font-size:11.5px; color:var(--accent-2); margin-bottom:8px;}
+.hero-title{font-size:22px; font-weight:600; max-width:520px; line-height:1.35;}
+.hero-note{font-size:12px; color:var(--text-dim); margin-top:10px; max-width:520px;}
+
+/* ---------- panels / charts ---------- */
+.grid-2{display:grid; grid-template-columns:1.1fr .9fr; gap:14px; margin-top:14px;}
+.grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:14px;}
+.card{
+  background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px;
+}
+.card-title{font-size:12.5px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--text-dim); margin-bottom:12px;}
+canvas{max-height:230px;}
+
+/* ---------- tables ---------- */
+.table-wrap{overflow-x:auto; margin-top:14px; border:1px solid var(--border); border-radius:var(--radius);}
+table{width:100%; border-collapse:collapse; font-size:12.5px;}
+thead th{
+  text-align:left; padding:10px 14px; background:var(--panel-2); color:var(--text-dim);
+  text-transform:uppercase; font-size:10.5px; letter-spacing:.05em; font-weight:600;
+  border-bottom:1px solid var(--border); position:sticky; top:0;
+}
+tbody td{padding:9px 14px; border-bottom:1px solid var(--border-soft); color:var(--text);}
+tbody tr:hover{background:var(--panel-2);}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;}
+.dot-verde{background:var(--verde);}
+.dot-amarillo{background:var(--amarillo);}
+.dot-rojo{background:var(--rojo);}
+.pill{
+  display:inline-flex; align-items:center; font-size:11px; padding:3px 9px; border-radius:20px; font-weight:600;
+}
+.pill-verde{background:var(--verde-bg); color:var(--verde);}
+.pill-amarillo{background:var(--amarillo-bg); color:var(--amarillo);}
+.pill-rojo{background:var(--rojo-bg); color:var(--rojo);}
+.mini-bar{width:70px; height:6px; background:var(--border); border-radius:4px; overflow:hidden; display:inline-block; vertical-align:middle; margin-right:8px;}
+.mini-bar-fill{height:100%; border-radius:4px;}
+.table-scroll{max-height:420px; overflow-y:auto;}
+.table-note{font-size:11px; color:var(--text-faint); margin-top:8px;}
+
+/* ---------- heatmap ---------- */
+.heat-table td{text-align:center; font-family:'IBM Plex Mono',monospace; font-weight:600;}
+.heat-table th:first-child, .heat-table td:first-child{text-align:left; font-family:'Inter'; font-weight:500;}
+
+/* ---------- rankings ---------- */
+.rank-list{display:flex; flex-direction:column; gap:9px;}
+.rank-row{display:grid; grid-template-columns:22px 1fr auto; align-items:center; gap:10px; font-size:12.5px;}
+.rank-idx{font-family:'IBM Plex Mono',monospace; color:var(--text-faint); font-size:11px;}
+.rank-bar-track{background:var(--border); border-radius:4px; height:8px; overflow:hidden;}
+.rank-bar-fill{height:100%; background:var(--accent); border-radius:4px;}
+.rank-name{color:var(--text); font-size:12px;}
+.rank-value{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--text-dim); min-width:28px; text-align:right;}
+
+footer{max-width:1440px;margin:50px auto 0; padding:20px 32px; border-top:1px solid var(--border); font-size:11.5px; color:var(--text-faint); line-height:1.7;}
+footer b{color:var(--text-dim);}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr; text-align:center;}
+  .hero-title, .hero-note{max-width:none;}
+  .grid-2, .grid-3{grid-template-columns:1fr;}
+  .header-row{flex-direction:column; align-items:flex-start;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <div class="brand">
+      <div class="brand-mark">SY</div>
+      <div>
+        <h1>Dashboard Comercial de Cumplimiento de Clientes</h1>
+        <div class="subtitle" id="fecha-actualizacion">Periodo evaluado: Julio 2026</div>
+      </div>
+    </div>
+    <div class="filters">
+      <select id="filtroSupervisor"><option value="ALL">Todos los supervisores</option></select>
+      <select id="filtroVendedor"><option value="ALL">Todos los vendedores</option></select>
+      <button class="btn-reset" id="btnReset">Limpiar filtros</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- KPI GRID -->
+  <div class="kpi-grid">
+    <div class="kpi-card" style="--accent-color:var(--amarillo)">
+      <div class="kpi-label">En proceso sin meta</div>
+      <div class="kpi-value mono" id="kpiProceso">0</div>
+      <div class="kpi-sub">clientes por completar ítems</div>
+    </div>
+    <div class="kpi-card" style="--accent-color:var(--rojo)">
+      <div class="kpi-label">Clientes en riesgo</div>
+      <div class="kpi-value mono" id="kpiRiesgo">0</div>
+      <div class="kpi-sub">0 ítems logrados hacia su meta</div>
+    </div>
+    <div class="kpi-card" style="--accent-color:var(--verde)">
+      <div class="kpi-label">Cumplieron Mayo</div>
+      <div class="kpi-value mono" id="kpiMayo">0</div>
+      <div class="kpi-sub">meta de cuota alcanzada</div>
+    </div>
+    <div class="kpi-card" style="--accent-color:var(--verde)">
+      <div class="kpi-label">Cumplieron Junio</div>
+      <div class="kpi-value mono" id="kpiJunio">0</div>
+      <div class="kpi-sub">meta de cuota alcanzada</div>
+    </div>
+    <div class="kpi-card" style="--accent-color:var(--accent-2)">
+      <div class="kpi-label">Ambos meses</div>
+      <div class="kpi-value mono" id="kpiAmbos">0</div>
+      <div class="kpi-sub">Mayo y Junio cumplidos</div>
+    </div>
+    <div class="kpi-card" style="--accent-color:var(--accent)">
+      <div class="kpi-label">% cumplimiento gral.</div>
+      <div class="kpi-value mono" id="kpiPctGeneral">0%</div>
+      <div class="kpi-sub">sobre el total analizado</div>
+    </div>
+    <div class="kpi-card" style="--accent-color:var(--text-dim)">
+      <div class="kpi-label">Total analizado</div>
+      <div class="kpi-value mono" id="kpiTotal">0</div>
+      <div class="kpi-sub">clientes únicos, 3 análisis</div>
+    </div>
+  </div>
+
+  <!-- HERO GAUGE -->
+  <div class="hero">
+    <svg width="200" height="130" viewBox="0 0 200 130" id="gaugeSvg">
+      <path d="M 20 110 A 80 80 0 0 1 180 110" stroke="#2a333b" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <path id="gaugeArc" d="M 20 110 A 80 80 0 0 1 180 110" stroke="#3E7CB1" stroke-width="16" fill="none" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"/>
+      <text x="100" y="95" text-anchor="middle" font-family="IBM Plex Mono" font-size="30" font-weight="600" fill="#e9eef1" id="gaugeText">0%</text>
+      <text x="100" y="115" text-anchor="middle" font-family="Inter" font-size="10" fill="#8a97a1">avance promedio</text>
+    </svg>
+    <div class="hero-text">
+      <div class="hero-eyebrow">Análisis 01 · Indicador central</div>
+      <div class="hero-title">Avance promedio de ítems hacia la meta, clientes en proceso</div>
+      <div class="hero-note">Mide qué tan cerca están, en promedio, los clientes del Análisis 01 de alcanzar la meta de ítems de su plan (Plata · Oro · Platino). Se recalcula con los filtros activos.</div>
+    </div>
+  </div>
+
+  <!-- ANALISIS 1 -->
+  <div class="section">
+    <div class="section-head">
+      <span class="section-num">01</span>
+      <div>
+        <div class="section-title">Clientes en proceso sin cumplir meta de ítems</div>
+        <div class="section-desc">Hoja "Cliente proceso" — clientes evaluados en julio que aún no alcanzan la meta de ítems de su plan (Plata: 10 · Oro: 20 · Platino: 30).</div>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="card"><div class="card-title">Distribución por supervisor</div><canvas id="chartProcesoSupervisor"></canvas></div>
+      <div class="card"><div class="card-title">Top 10 vendedores</div><canvas id="chartProcesoVendedor"></canvas></div>
+      <div class="card"><div class="card-title">Distribución por plan</div><canvas id="chartProcesoPlan"></canvas></div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-scroll">
+      <table>
+        <thead><tr>
+          <th>Cliente</th><th>Plan</th><th>Meta</th><th>Logrados</th><th>Diferencia</th><th>Avance</th><th>Supervisor</th><th>Vendedor</th>
+        </tr></thead>
+        <tbody id="tablaProceso"></tbody>
+      </table>
+      </div>
+      <div class="table-note">Verde ≥ 67% de avance · Amarillo 34–66% · Rojo &lt; 34%</div>
+    </div>
+  </div>
+
+  <!-- ANALISIS 2 -->
+  <div class="section">
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <div>
+        <div class="section-title">Clientes en riesgo — 0 ítems logrados en julio</div>
+        <div class="section-desc">Hoja "Riesgo" — clientes con venta neta registrada en el mes, pero ningún ítem válido logrado hacia su meta (criterio confirmado: 0 ítems logrados, no ausencia total de venta).</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><div class="card-title">Distribución por supervisor</div><canvas id="chartRiesgoSupervisor"></canvas></div>
+      <div class="card"><div class="card-title">Top vendedores con clientes en riesgo</div><canvas id="chartRiesgoVendedor"></canvas></div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-scroll">
+      <table>
+        <thead><tr>
+          <th>Cliente</th><th>Plan</th><th>Ítems faltantes</th><th>Venta registrada</th><th>Supervisor</th><th>Vendedor</th><th>Riesgo</th>
+        </tr></thead>
+        <tbody id="tablaRiesgo"></tbody>
+      </table>
+      </div>
+      <div class="table-note">La venta registrada no calificó como ítem válido hacia la meta del plan.</div>
+    </div>
+  </div>
+
+  <!-- ANALISIS 3 -->
+  <div class="section">
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <div>
+        <div class="section-title">Clientes que cumplieron su cuota — Mayo / Junio</div>
+        <div class="section-desc">Hoja "Acumulado" — clientes con cuota cumplida. El archivo no distingue el mes de forma individual ni incluye cuota/venta por mes; se asume, según lo confirmado, que "Meses acumulados = 2" equivale a cumplimiento en ambos meses.</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><div class="card-title">Comparativo Mayo vs. Junio</div><canvas id="chartMayoJunio"></canvas></div>
+      <div class="card"><div class="card-title">Distribución por supervisor</div><canvas id="chartAcumuladoSupervisor"></canvas></div>
+    </div>
+    <div class="table-wrap">
+      <div class="table-scroll">
+      <table>
+        <thead><tr>
+          <th>Cliente</th><th>Plan</th><th>Meses acumulados</th><th>Supervisor</th><th>Vendedor</th>
+        </tr></thead>
+        <tbody id="tablaAcumulado"></tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEATMAP + RANKINGS -->
+  <div class="section">
+    <div class="section-head">
+      <span class="section-num">04</span>
+      <div>
+        <div class="section-title">Concentración de riesgo y rankings</div>
+        <div class="section-desc">Cruce de los tres análisis por supervisor, y ranking de supervisores/vendedores con mayor volumen de clientes pendientes o en riesgo.</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Heatmap por supervisor</div>
+        <div class="table-wrap">
+          <table class="heat-table">
+            <thead><tr><th>Supervisor</th><th>En proceso</th><th>Riesgo</th><th>Acumulado</th></tr></thead>
+            <tbody id="tablaHeatmap"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="grid-2" style="grid-template-columns:1fr; gap:14px; margin-top:0;">
+        <div class="card">
+          <div class="card-title">Top supervisores (pendientes + riesgo)</div>
+          <div class="rank-list" id="rankSupervisores"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Top vendedores (pendientes + riesgo)</div>
+          <div class="rank-list" id="rankVendedores"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div><b>Fuente:</b> hojas "Cliente proceso", "Riesgo" y "Acumulado" del archivo Julio.xlsx (periodo 2026-07).</div>
+  <div><b>Criterios aplicados por confirmación previa:</b> (1) "Riesgo" = 0 ítems logrados hacia la meta, aunque exista venta neta registrada; (2) "Meses acumulados = 2" en la hoja Acumulado se interpreta como cumplimiento de Mayo y Junio — el archivo no trae cuota ni venta desagregada por mes; (3) la hoja "Si cumplió" llegó vacía y no se utilizó.</div>
+</footer>
+
+<script>
+const DATA = {"proceso": [{"cliente": "GUAMAN ALVAREZ ROMULO ALFONSO", "codigo": "0101646057001C", "plan": "PLATA", "meta": 10, "logrados": 6, "faltante": 4, "avance": 60.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "BALLADARES CISNEROS GALO SANTIAGO", "semaforo": "amarillo", "venta": 1175.57}, {"cliente": "CONTRERAS LOJANO TERESA DE JESUS", "codigo": "0101810307001C", "plan": "PLATA", "meta": 10, "logrados": 8, "faltante": 2, "avance": 80.0, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "PAUCAR VALLADARES FELIX ISAIAS", "semaforo": "verde", "venta": 1014.66}, {"cliente": "CHILLOGALLI SUCONOTA HECTOR MANUEL", "codigo": "0102505351001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "SALAZAR ESPINOZA JORGE JAVIER", "semaforo": "rojo", "venta": 381.29}, {"cliente": "CEDILLO LOPEZ BLANCA EDELMIRA", "codigo": "0102524493001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "LOPEZ HERNANDEZ WITHER ALFREDO", "semaforo": "rojo", "venta": 208.69}, {"cliente": "PALACIOS BUSTOS CHRISTIAN HERNAN", "codigo": "0102622222001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "PINTO AYALA CARLOS LUIS", "semaforo": "rojo", "venta": 2027.76}, {"cliente": "SANMARTIN QUEZADA MARIA ADRIANA", "codigo": "0102739752001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "PAUCAR VALLADARES FELIX ISAIAS", "semaforo": "rojo", "venta": 425.78}, {"cliente": "AGUDO QUITO ALINA SAMANDA", "codigo": "0102868866001C", "plan": "PLATA", "meta": 10, "logrados": 4, "faltante": 6, "avance": 40.0, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "PATIÑO RAMON JUAN CARLOS", "semaforo": "amarillo", "venta": 197.63}, {"cliente": "ORDOÑEZ ALVARADO GLADYS AGAR", "codigo": "0103005625001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "PATIÑO RAMON JUAN CARLOS", "semaforo": "rojo", "venta": 679.57}, {"cliente": "FAREZ CHUMBI LUCAS HERMENEGILDO", "codigo": "0103336749001C", "plan": "PLATA", "meta": 10, "logrados": 5, "faltante": 5, "avance": 50.0, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "PAUCAR VALLADARES FELIX ISAIAS", "semaforo": "amarillo", "venta": 846.4}, {"cliente": "QUEZADA OTAVALO MATEO SEBASTIAN", "codigo": "0105674733001C", "plan": "PLATA", "meta": 10, "logrados": 8, "faltante": 2, "avance": 80.0, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "PAUCAR VALLADARES FELIX ISAIAS", "semaforo": "verde", "venta": 949.46}, {"cliente": "SANCHEZ COCHANCELA ROMULO EFRAIN", "codigo": "0106099633001C", "plan": "PLATA", "meta": 10, "logrados": 8, "faltante": 2, "avance": 80.0, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "QUINDE DELGADO LUIS FERNANDO", "semaforo": "verde", "venta": 482.63}, {"cliente": "DISTRIBUIDORA M & S", "codigo": "0190504158001C", "plan": "PLATA", "meta": 10, "logrados": 7, "faltante": 3, "avance": 70.0, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "PAUCAR VALLADARES FELIX ISAIAS", "semaforo": "verde", "venta": 3558.24}, {"cliente": "SUMBA MEJIA ANGEL QUERUBIN", "codigo": "0300759057001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ALVAREZ ALVARADO JOSE LUIS", "semaforo": "rojo", "venta": 181.43}, {"cliente": "LEON REINOSO BERTA IRENE-FERRETERIA EL PERNO", "codigo": "0300950946001C", "plan": "PLATA", "meta": 10, "logrados": 9, "faltante": 1, "avance": 90.0, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ESTRELLA DELGADO HECTOR EDUARDO", "semaforo": "verde", "venta": 1104}, {"cliente": "AMPUDIA CHAUCA GUIDO FABIAN", "codigo": "0501527899001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "MOYANO GAIBOR JOSE ANDRES", "semaforo": "rojo", "venta": 381.36}, {"cliente": "PUCO TOAPANTA MARCO ANTONIO", "codigo": "0501799068001C", "plan": "PLATA", "meta": 10, "logrados": 5, "faltante": 5, "avance": 50.0, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ARIAS MACIAS CARLOS EVELIO", "semaforo": "amarillo", "venta": 1166.85}, {"cliente": "PALMA MENA VIVIANA CECIBEL", "codigo": "0502272099001C", "plan": "PLATA", "meta": 10, "logrados": 4, "faltante": 6, "avance": 40.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "OSORIO VERA CRISTIAN ALEXANDER", "semaforo": "amarillo", "venta": 600.6}, {"cliente": "MISE CHANALATA HUGO FABIAN", "codigo": "0502416555001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MUÑOZ MORAN ROBINSON JAVIER", "semaforo": "rojo", "venta": 1668.46}, {"cliente": "LLUMILUIZA CHICAIZA MARCO ANTONIO", "codigo": "0502475171001C", "plan": "PLATA", "meta": 10, "logrados": 5, "faltante": 5, "avance": 50.0, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MUÑOZ MORAN ROBINSON JAVIER", "semaforo": "amarillo", "venta": 143.62}, {"cliente": "CENTRO FERRETERO SAN AGUSTIN SOCIEDAD CIVIL", "codigo": "0591724592001C", "plan": "PLATA", "meta": 10, "logrados": 5, "faltante": 5, "avance": 50.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "MAYORGA ARMENDARIZ CARLOS ANDRES", "semaforo": "amarillo", "venta": 3819.31}, {"cliente": "COMERCIAL ALEXIS S.A.S.", "codigo": "0591762801001C", "plan": "PLATA", "meta": 10, "logrados": 7, "faltante": 3, "avance": 70.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "MOYANO GAIBOR JOSE ANDRES", "semaforo": "verde", "venta": 226.2}, {"cliente": "DUQUE DISTRIBUCIONES DISTRIDUQUE S.A.S.", "codigo": "0591764077001C", "plan": "PLATA", "meta": 10, "logrados": 7, "faltante": 3, "avance": 70.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "MOYANO GAIBOR JOSE ANDRES", "semaforo": "verde", "venta": 1752.58}, {"cliente": "REAL PILATAXI MARIA INES", "codigo": "0603197294001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MUÑOZ MORAN ROBINSON JAVIER", "semaforo": "rojo", "venta": 398.52}, {"cliente": "GUACHO GUADO EDMUNDO SAID", "codigo": "0604321448001C", "plan": "ORO", "meta": 20, "logrados": 9, "faltante": 11, "avance": 45.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "NAVARRETE LLAMUCA CRISTIAN GERMAN", "semaforo": "amarillo", "venta": 7658.79}, {"cliente": "GONZAGA LOAIZA MARCO AUGUSTO", "codigo": "0701297251001C", "plan": "PLATA", "meta": 10, "logrados": 4, "faltante": 6, "avance": 40.0, "supervisor": "BARROS COELLO DIEGO SEBASTIAN", "vendedor": "PATIÑO FLORES OSWALDO JAVIER", "semaforo": "amarillo", "venta": 499.56}, {"cliente": "GALLARDO RAMIA CARLOS ENRIQUE", "codigo": "0701741258001C", "plan": "PLATA", "meta": 10, "logrados": 7, "faltante": 3, "avance": 70.0, "supervisor": "BARROS COELLO DIEGO SEBASTIAN", "vendedor": "PATIÑO FLORES OSWALDO JAVIER", "semaforo": "verde", "venta": 813.22}, {"cliente": "VICHE ROMERO LUIS ELVIS", "codigo": "0702027723001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "BARROS COELLO DIEGO SEBASTIAN", "vendedor": "CAMPOVERDE VEGA JESSICA YADIRA", "semaforo": "rojo", "venta": 122.25}, {"cliente": "PESANTEZ ALVAREZ DALIA JANNETH", "codigo": "0702416173001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "PINTO AYALA CARLOS LUIS", "semaforo": "rojo", "venta": 166.74}, {"cliente": "RAMON QUEZADA MANUEL BOLIVAR", "codigo": "0702877135001C", "plan": "PLATA", "meta": 10, "logrados": 5, "faltante": 5, "avance": 50.0, "supervisor": "BARROS COELLO DIEGO SEBASTIAN", "vendedor": "CAMPOVERDE VEGA JESSICA YADIRA", "semaforo": "amarillo", "venta": 1888.25}, {"cliente": "GRANDA CORDOVA OCALIO WUALTER", "codigo": "0703273177001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "BARROS COELLO DIEGO SEBASTIAN", "vendedor": "CAMPOVERDE VEGA JESSICA YADIRA", "semaforo": "rojo", "venta": 321.1}, {"cliente": "ROMERO SOLANO MARIA ALEXANDRA", "codigo": "0703404335001C", "plan": "PLATA", "meta": 10, "logrados": 4, "faltante": 6, "avance": 40.0, "supervisor": "BARROS COELLO DIEGO SEBASTIAN", "vendedor": "VALLEJO DUEÑAS RODRIGO ORLANDO", "semaforo": "amarillo", "venta": 339.93}, {"cliente": "ESPINOZA TINOCO JIM DARWIN", "codigo": "0703944280001C", "plan": "PLATA", "meta": 10, "logrados": 4, "faltante": 6, "avance": 40.0, "supervisor": "BARROS COELLO DIEGO SEBASTIAN", "vendedor": "CABRERA VALAREZO WALNIS AGUSTO", "semaforo": "amarillo", "venta": 3293.05}, {"cliente": "BELTRAN GOMEZ DIANA ISABEL", "codigo": "0704193291001C", "plan": "PLATA", "meta": 10, "logrados": 5, "faltante": 5, "avance": 50.0, "supervisor": "BARROS COELLO DIEGO SEBASTIAN", "vendedor": "CABRERA VALAREZO WALNIS AGUSTO", "semaforo": "amarillo", "venta": 1014.36}, {"cliente": "JORGE JARAMILLO E HIJOS OROCENTRO C.LTDA.", "codigo": "0791790476001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "BARROS COELLO DIEGO SEBASTIAN", "vendedor": "CAMPOVERDE VEGA JESSICA YADIRA", "semaforo": "rojo", "venta": 1324.79}, {"cliente": "BERMEO DELGADO CARINA GABRIELA", "codigo": "0803158393001C", "plan": "PLATA", "meta": 10, "logrados": 5, "faltante": 5, "avance": 50.0, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "CHERE QUIÑONEZ EUSTAQUIO DEMERLO", "semaforo": "amarillo", "venta": 557.91}, {"cliente": "MONCAYO VALENCIA KATHERIN NICOLLE", "codigo": "0803430305001C", "plan": "PLATA", "meta": 10, "logrados": 4, "faltante": 6, "avance": 40.0, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "GOMEZ ESTUPIÑAN STALIN ALFREDO", "semaforo": "amarillo", "venta": 1069.41}, {"cliente": "CASTRO CARREÑO FERNANDA GISSELA", "codigo": "0803574748001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MENDOZA AREQUIPA PAUL ANDRES", "semaforo": "rojo", "venta": 403.22}, {"cliente": "NAULA CABEZAS EDY KEVIN", "codigo": "0850638248001C", "plan": "PLATA", "meta": 10, "logrados": 5, "faltante": 5, "avance": 50.0, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "CHERE QUIÑONEZ EUSTAQUIO DEMERLO", "semaforo": "amarillo", "venta": 434.42}, {"cliente": "BARRENO QUISPE WILSON EDUARDO", "codigo": "0906941562001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "LINCE ORTEGA CHRISTOPHER LENIN", "semaforo": "rojo", "venta": 338.53}, {"cliente": "AVILES MORALES JORGE LUIS", "codigo": "0907053813001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "MERA BERMUDEZ VILBERTO ASTOLFO", "semaforo": "rojo", "venta": 477.2}, {"cliente": "FREIRE SALAZAR LINA DEL ROCIO", "codigo": "0908090764001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "SIG-TU LEON KENZOU ANDRES", "semaforo": "rojo", "venta": 401.42}, {"cliente": "NARANJO MINDIOLA NICANOR EDISON", "codigo": "0908659659001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "SUAREZ VILLAFUERTE ERLING STALIN", "semaforo": "rojo", "venta": 533.5}, {"cliente": "MEZA RONQUILLO ERVIN DONAR", "codigo": "0908732845001C", "plan": "PLATA", "meta": 10, "logrados": 6, "faltante": 4, "avance": 60.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "CASTILLO LUCIN BRYAN RUBEN", "semaforo": "amarillo", "venta": 563.31}, {"cliente": "PEÑA ARELLANO RODOLFO RAFAEL", "codigo": "0909224941001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "MERA BERMUDEZ VILBERTO ASTOLFO", "semaforo": "rojo", "venta": 491.59}, {"cliente": "CAÑARTE SALTOS SIMON DAVID", "codigo": "0910819762001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "SUAREZ VILLAFUERTE ERLING STALIN", "semaforo": "rojo", "venta": 522.21}, {"cliente": "REINOSO BRAVO RENE FRANCISCO-FERRETERIA A&M", "codigo": "0911219863001C", "plan": "PLATA", "meta": 10, "logrados": 7, "faltante": 3, "avance": 70.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "SUAREZ VILLAFUERTE ERLING STALIN", "semaforo": "verde", "venta": 584.82}, {"cliente": "CALLE CAÑIZARES PABLO ANIBAL", "codigo": "0911296325001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ALAY MARCILLO PATRICIA DEL PILAR", "semaforo": "rojo", "venta": 142.24}, {"cliente": "QUEZADA GOMEZ EDISON DAVID", "codigo": "0911324606001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ALVAREZ ALVARADO JOSE LUIS", "semaforo": "rojo", "venta": 5764.88}, {"cliente": "DEL CASTILLO ESTRELLA PAULO CESAR", "codigo": "0912838141001C", "plan": "PLATA", "meta": 10, "logrados": 5, "faltante": 5, "avance": 50.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "SUAREZ VILLAFUERTE ERLING STALIN", "semaforo": "amarillo", "venta": 890.72}, {"cliente": "HERRERA MORA RUBEN EDMUNDO", "codigo": "0912854817001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ALAY MARCILLO PATRICIA DEL PILAR", "semaforo": "rojo", "venta": 3486.47}, {"cliente": "VILLAMAR LOPEZ MIRNA CECILIA", "codigo": "0913085148001C", "plan": "PLATA", "meta": 10, "logrados": 9, "faltante": 1, "avance": 90.0, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "SALAZAR ESPINOZA JORGE JAVIER", "semaforo": "verde", "venta": 438.85}, {"cliente": "RECALDE FRANCO WILLIAMS GERONIMO", "codigo": "0913452405001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "LINCE ORTEGA CHRISTOPHER LENIN", "semaforo": "rojo", "venta": 512.73}, {"cliente": "VINCES QUIJIJE GUILLERMO ENRIQUE", "codigo": "0915391296001C", "plan": "PLATA", "meta": 10, "logrados": 6, "faltante": 4, "avance": 60.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ALVAREZ ALVARADO JOSE LUIS", "semaforo": "amarillo", "venta": 487.9}, {"cliente": "CUMBE ORTIZ NELI MERCEDES", "codigo": "0916279680001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ALVAREZ ALVARADO JOSE LUIS", "semaforo": "rojo", "venta": 186.79}, {"cliente": "MACIAS BRAVO JACKSON ORLANDO", "codigo": "0916645633001C", "plan": "PLATA", "meta": 10, "logrados": 9, "faltante": 1, "avance": 90.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ALVAREZ ALVARADO JOSE LUIS", "semaforo": "verde", "venta": 317.38}, {"cliente": "VERA VASQUEZ EDWIN ARCENIO", "codigo": "0917082745001C", "plan": "PLATA", "meta": 10, "logrados": 4, "faltante": 6, "avance": 40.0, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "DIAZ ORTEGA DIGNO JAVIER", "semaforo": "amarillo", "venta": 403.14}, {"cliente": "MILLAN JARA MARTHA ALEXANDRA", "codigo": "0917662041001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ANDRADE ZAMBRANO LEONARDO ARLEY", "semaforo": "rojo", "venta": 1197.22}, {"cliente": "LOPEZ OLLAGUE GINA FLERIDA", "codigo": "0920716263001C", "plan": "PLATA", "meta": 10, "logrados": 6, "faltante": 4, "avance": 60.0, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "SALAZAR ESPINOZA JORGE JAVIER", "semaforo": "amarillo", "venta": 303.45}, {"cliente": "ROMERO LOPEZ JIMMY ABRAHAM", "codigo": "0921157905001C", "plan": "PLATA", "meta": 10, "logrados": 4, "faltante": 6, "avance": 40.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ALVAREZ ALVARADO JOSE LUIS", "semaforo": "amarillo", "venta": 310.32}, {"cliente": "TRIVIÑO CASTRO PEDRO XAVIER", "codigo": "0921298139001C", "plan": "ORO", "meta": 20, "logrados": 7, "faltante": 13, "avance": 35.0, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "SALAZAR ESPINOZA JORGE JAVIER", "semaforo": "amarillo", "venta": 1138.53}, {"cliente": "ALVARADO ALVARADO JORGE LUIS", "codigo": "0921484424001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "SUAREZ VILLAFUERTE ERLING STALIN", "semaforo": "rojo", "venta": 159.28}, {"cliente": "MEJIA MENDEZ JULIA VANESSA", "codigo": "0922427281001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "SUAREZ VILLAFUERTE ERLING STALIN", "semaforo": "rojo", "venta": 261.95}, {"cliente": "VERA BANCHON JESSENIA VERONICA", "codigo": "0923467427001C", "plan": "ORO", "meta": 20, "logrados": 1, "faltante": 19, "avance": 5.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "DIAZ GARCIA JEFFERSON PAUL", "semaforo": "rojo", "venta": 190.92}, {"cliente": "QUITO MUYULEMA MELIDA BEATRIZ", "codigo": "0923577373001C", "plan": "ORO", "meta": 20, "logrados": 6, "faltante": 14, "avance": 30.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "DIAZ GARCIA JEFFERSON PAUL", "semaforo": "rojo", "venta": 1488.77}, {"cliente": "DIAZ RIVERA KATHERINE LILIBETH", "codigo": "0924142862001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "semaforo": "rojo", "venta": 609.6}, {"cliente": "INTRIAGO ALVARADO BRENDA ALEJANDRA", "codigo": "0932467962001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "MERA BERMUDEZ VILBERTO ASTOLFO", "semaforo": "rojo", "venta": 782.9}, {"cliente": "CANDO ORTIZ DANNY KEVIN", "codigo": "0941510240001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "DIAZ GARCIA JEFFERSON PAUL", "semaforo": "rojo", "venta": 355.15}, {"cliente": "SALAS ARTEAGA CRISTOPHER XAVIER", "codigo": "0955220413001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "LOPEZ HERNANDEZ WITHER ALFREDO", "semaforo": "rojo", "venta": 110.37}, {"cliente": "COMERCIAL WANKLIN CADENA WC CIA. LTDA.", "codigo": "0992384689001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ALVAREZ ALVARADO JOSE LUIS", "semaforo": "rojo", "venta": 63.84}, {"cliente": "VETERINARIA NARANJAL S.A. VETNAR", "codigo": "0992500352001C", "plan": "PLATINO", "meta": 30, "logrados": 1, "faltante": 29, "avance": 3.3, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "GONZALEZ MERA SEGUNDO LEONARDO", "semaforo": "rojo", "venta": 3169.54}, {"cliente": "ROYZAI - MUCHO LOTE CIA. LTDA. IMPORTACION Y EXPORTACION", "codigo": "0992563346001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "AVEIGA ESPINOZA JAIRO JONATHAN", "semaforo": "rojo", "venta": 129.18}, {"cliente": "VICEVA S.A.", "codigo": "0992582340001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "LINCE ORTEGA CHRISTOPHER LENIN", "semaforo": "rojo", "venta": 319.89}, {"cliente": "IMPORTADORA ALBERTO PAREDES S.A. IMPORALPA", "codigo": "0992592230001C", "plan": "PLATA", "meta": 10, "logrados": 6, "faltante": 4, "avance": 60.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "SUAREZ VILLAFUERTE ERLING STALIN", "semaforo": "amarillo", "venta": 737.56}, {"cliente": "ILUMEL S.A", "codigo": "0992641738001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "LINCE ORTEGA CHRISTOPHER LENIN", "semaforo": "rojo", "venta": 423.89}, {"cliente": "PROCOREX S.A.", "codigo": "0992726512001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "LOPEZ HERNANDEZ WITHER ALFREDO", "semaforo": "rojo", "venta": 938.37}, {"cliente": "FERROESTRADA S.A.", "codigo": "0992898097001C", "plan": "PLATA", "meta": 10, "logrados": 4, "faltante": 6, "avance": 40.0, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ZAMBRANO JORDAN JOSE LUIS", "semaforo": "amarillo", "venta": 508.76}, {"cliente": "FERRETERIA-FABRIMAR S.A.", "codigo": "0993056669001C", "plan": "PLATA", "meta": 10, "logrados": 8, "faltante": 2, "avance": 80.0, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "DIAZ ORTEGA DIGNO JAVIER", "semaforo": "verde", "venta": 2732.14}, {"cliente": "PERNOS LUMITEC PERLUMITEC S. A.", "codigo": "0993156779001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ANDRADE ZAMBRANO LEONARDO ARLEY", "semaforo": "rojo", "venta": 8049.48}, {"cliente": "CORPORACION ALONZO ZAVALA CORAZA S.A.", "codigo": "0993366945001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "SANTISTEVAN PARRAGA JONATHAN GERMAN", "semaforo": "rojo", "venta": 4079.69}, {"cliente": "DARQUEA SANCHEZ ALEXANDRA LIBERTAD", "codigo": "1102138995001C", "plan": "PLATA", "meta": 10, "logrados": 5, "faltante": 5, "avance": 50.0, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "ANDRADE VÁSQUEZ LUIS GUILLERMO", "semaforo": "amarillo", "venta": 885.58}, {"cliente": "SALAS PAUCAR VINICIO RAMIRO", "codigo": "1103727820001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "LOPEZ HERNANDEZ WITHER ALFREDO", "semaforo": "rojo", "venta": 146.88}, {"cliente": "DOMINGUEZ LOPEZ CECILIA MAGDALENA", "codigo": "1201044417001C", "plan": "PLATA", "meta": 10, "logrados": 7, "faltante": 3, "avance": 70.0, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MUÑOZ MORAN ROBINSON JAVIER", "semaforo": "verde", "venta": 720.86}, {"cliente": "AJOY WAN FRANCISCO ROBERTO", "codigo": "1202085880001C", "plan": "PLATA", "meta": 10, "logrados": 7, "faltante": 3, "avance": 70.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ANDRADE ZAMBRANO LEONARDO ARLEY", "semaforo": "verde", "venta": 438.22}, {"cliente": "FIGUEROA GUZMAN GUIDO GERARDO", "codigo": "1202417919001C", "plan": "ORO", "meta": 20, "logrados": 19, "faltante": 1, "avance": 95.0, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ARIAS MACIAS CARLOS EVELIO", "semaforo": "verde", "venta": 1251.53}, {"cliente": "RIVERA RIVAS ELENA CONSUELO", "codigo": "1202649339001C", "plan": "PLATA", "meta": 10, "logrados": 5, "faltante": 5, "avance": 50.0, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ARIAS MACIAS CARLOS EVELIO", "semaforo": "amarillo", "venta": 843.53}, {"cliente": "VERA MORENO ALEXANDRA DEL ROSARIO", "codigo": "1203191406001C", "plan": "PLATA", "meta": 10, "logrados": 9, "faltante": 1, "avance": 90.0, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MUÑOZ MORAN ROBINSON JAVIER", "semaforo": "verde", "venta": 340.03}, {"cliente": "GUERRERO BENAVIDEZ HERNAN ARNULFO", "codigo": "1204244527001C", "plan": "PLATA", "meta": 10, "logrados": 9, "faltante": 1, "avance": 90.0, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ARIAS MACIAS CARLOS EVELIO", "semaforo": "verde", "venta": 510.13}, {"cliente": "ZAPATA FUENTES STALIN JAVIER", "codigo": "1205728197001C", "plan": "ORO", "meta": 20, "logrados": 4, "faltante": 16, "avance": 20.0, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ESTRELLA DELGADO HECTOR EDUARDO", "semaforo": "rojo", "venta": 495.12}, {"cliente": "SAHONA VELOZ YOMAIRA ANGELA", "codigo": "1206025049001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ARIAS MACIAS CARLOS EVELIO", "semaforo": "rojo", "venta": 284.14}, {"cliente": "TOLEDO BRAHAN NAYELLY CARMEN", "codigo": "1208533339001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "VERGARA PALMA SILVANA YOMAIRA", "semaforo": "rojo", "venta": 456.07}, {"cliente": "DELGADO GILCES LUIS GUSTAVO", "codigo": "1302416936001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "semaforo": "rojo", "venta": 903.57}, {"cliente": "ALCIVAR CEVALLOS GLORIA BETTY", "codigo": "1303083172001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "semaforo": "rojo", "venta": 1060.67}, {"cliente": "CORDOVA RISCO MILCIADES VITERVO", "codigo": "1303841520001C", "plan": "PLATA", "meta": 10, "logrados": 4, "faltante": 6, "avance": 40.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "semaforo": "amarillo", "venta": 809.06}, {"cliente": "HERNANDEZ LOPEZ WILSON ANTONIO", "codigo": "1304095464001C", "plan": "PLATA", "meta": 10, "logrados": 6, "faltante": 4, "avance": 60.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "QUINDE VALDEZ WILLY ANDRES", "semaforo": "amarillo", "venta": 1884.48}, {"cliente": "CHANG MUÑOZ ROSA JANETH", "codigo": "1304493974001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "MERA GARCIA JOSE NEXAR TEMISTOCLES", "semaforo": "rojo", "venta": 325.04}, {"cliente": "ALCIVAR ROMERO FERNANDO ENRIQUE", "codigo": "1305208595001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "QUINDE VALDEZ WILLY ANDRES", "semaforo": "rojo", "venta": 982.39}, {"cliente": "ALVARADO MENDOZA HECTOR RIBER", "codigo": "1305217570001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "MERA GARCIA JOSE NEXAR TEMISTOCLES", "semaforo": "rojo", "venta": 427.51}, {"cliente": "GUERRERO VELEZ WILSON MONCERRATE", "codigo": "1305317651001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "VARGAS MOREIRA ARACELY LEONOR", "semaforo": "rojo", "venta": 680.29}, {"cliente": "MACIAS ZAMBRANO MILTON GUSTAVO", "codigo": "1305336859001C", "plan": "PLATA", "meta": 10, "logrados": 7, "faltante": 3, "avance": 70.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "semaforo": "verde", "venta": 180.09}, {"cliente": "CONFORME CEDEÑO ANGEL MARIA", "codigo": "1306670512001C", "plan": "PLATA", "meta": 10, "logrados": 4, "faltante": 6, "avance": 40.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "semaforo": "amarillo", "venta": 440.54}, {"cliente": "CEDEÑO ZAMBRANO NORMA ARACELY", "codigo": "1307370484001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "JARAMILLO ZAMBRANO BRAULIO ERNESTO", "semaforo": "rojo", "venta": 1712.75}, {"cliente": "LOOR MURILLO SANDRA DOLORES", "codigo": "1307376564001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "MERA GARCIA JOSE NEXAR TEMISTOCLES", "semaforo": "rojo", "venta": 3429.77}, {"cliente": "ALCIVAR MURILLO BETSY ESPERANZA", "codigo": "1307667251001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "CHERE QUIÑONEZ EUSTAQUIO DEMERLO", "semaforo": "rojo", "venta": 2079.74}, {"cliente": "MERO FERNANDEZ DENNYS STALIN", "codigo": "1308155140001C", "plan": "PLATA", "meta": 10, "logrados": 4, "faltante": 6, "avance": 40.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "semaforo": "amarillo", "venta": 395.24}, {"cliente": "HARO SOLORZANO FRANKLIN GUSTAVO", "codigo": "1308278181001C", "plan": "PLATA", "meta": 10, "logrados": 5, "faltante": 5, "avance": 50.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "semaforo": "amarillo", "venta": 748.73}, {"cliente": "OVIEDO LUCAS AGUEDA LOURDES", "codigo": "1308298031001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "JARAMILLO ZAMBRANO BRAULIO ERNESTO", "semaforo": "rojo", "venta": 340.28}, {"cliente": "MOLINA MACIAS JENNY ELIZABETH", "codigo": "1308428208001C", "plan": "PLATA", "meta": 10, "logrados": 4, "faltante": 6, "avance": 40.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "MERA GARCIA JOSE NEXAR TEMISTOCLES", "semaforo": "amarillo", "venta": 1043.95}, {"cliente": "ZAMBRANO GANCHOZO PILAR ASUNCION", "codigo": "1308686599001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "MERA GARCIA JOSE NEXAR TEMISTOCLES", "semaforo": "rojo", "venta": 476.32}, {"cliente": "VELEZ LOPEZ CARLOS DANIEL", "codigo": "1309330338001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "semaforo": "rojo", "venta": 1126.53}, {"cliente": "CALDERON MERO YOLANDA MARGARITA", "codigo": "1309450748001C", "plan": "PLATA", "meta": 10, "logrados": 8, "faltante": 2, "avance": 80.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "QUINDE VALDEZ WILLY ANDRES", "semaforo": "verde", "venta": 586.33}, {"cliente": "CEDEÑO CEDEÑO LUIS DANIEL", "codigo": "1310081938001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "semaforo": "rojo", "venta": 240}, {"cliente": "GARCIA GARCIA DARWIN OMAR", "codigo": "1310298995001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "MERA GARCIA JOSE NEXAR TEMISTOCLES", "semaforo": "rojo", "venta": 349.77}, {"cliente": "ROSS CAMPOZANO BRYAN EMIR", "codigo": "1310933567001C", "plan": "PLATA", "meta": 10, "logrados": 6, "faltante": 4, "avance": 60.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "semaforo": "amarillo", "venta": 673.59}, {"cliente": "BAZURTO SORNOZA ZAIRA PRISCILA", "codigo": "1311027799001C", "plan": "PLATA", "meta": 10, "logrados": 6, "faltante": 4, "avance": 60.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "JARAMILLO ZAMBRANO BRAULIO ERNESTO", "semaforo": "amarillo", "venta": 1464.67}, {"cliente": "ZAMBRANO OZAETTA MORAIMA ESTEFANIA", "codigo": "1311572570001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "VARGAS MOREIRA ARACELY LEONOR", "semaforo": "rojo", "venta": 512.95}, {"cliente": "GONZALEZ RAMIREZ FERNELIX", "codigo": "1311860967001C", "plan": "PLATA", "meta": 10, "logrados": 4, "faltante": 6, "avance": 40.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "JARAMILLO ZAMBRANO BRAULIO ERNESTO", "semaforo": "amarillo", "venta": 2686.34}, {"cliente": "CUZCO QUIROZ MARIA GABRIELA", "codigo": "1311941072001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "semaforo": "rojo", "venta": 559.56}, {"cliente": "BERMUDEZ CEVALLOS DAVID FERNANDO", "codigo": "1312197237001C", "plan": "PLATA", "meta": 10, "logrados": 7, "faltante": 3, "avance": 70.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "semaforo": "verde", "venta": 568.29}, {"cliente": "CORDOVA ALCIVAR GABRIEL VITERVO", "codigo": "1312199167001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "semaforo": "rojo", "venta": 432.54}, {"cliente": "GUERRERO FLORES VICTOR ALFONSO", "codigo": "1312290230001C", "plan": "PLATA", "meta": 10, "logrados": 5, "faltante": 5, "avance": 50.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "MERA GARCIA JOSE NEXAR TEMISTOCLES", "semaforo": "amarillo", "venta": 2637.17}, {"cliente": "ZURITA GARCIA MARCELO MATIAS", "codigo": "1312355504001C", "plan": "PLATA", "meta": 10, "logrados": 8, "faltante": 2, "avance": 80.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "MENDOZA FIGUEROA JOAN CAMILO", "semaforo": "verde", "venta": 1073.75}, {"cliente": "BRAVO CEDEÑO ANDRES HUMBERTO", "codigo": "1312616798001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "semaforo": "rojo", "venta": 1454.8}, {"cliente": "SALAZAR PINCAY KELVIN FABRICIO", "codigo": "1313306803001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "MERA GARCIA JOSE NEXAR TEMISTOCLES", "semaforo": "rojo", "venta": 405.66}, {"cliente": "ZAMBRANO BRAVO STEFANY FERNANDA", "codigo": "1313620070001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "VARGAS MOREIRA ARACELY LEONOR", "semaforo": "rojo", "venta": 800.28}, {"cliente": "LUCAS CARRILLO XAVIER ALEXANDER", "codigo": "1313992552001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "semaforo": "rojo", "venta": 1726.93}, {"cliente": "CHAVEZ MOREIRA DAYANA MONSERRATE", "codigo": "1315024008001C", "plan": "PLATA", "meta": 10, "logrados": 9, "faltante": 1, "avance": 90.0, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MENDOZA AREQUIPA PAUL ANDRES", "semaforo": "verde", "venta": 519.41}, {"cliente": "CARRERA LOOR MARIA JOSE", "codigo": "1316124906001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "MENDOZA FIGUEROA JOAN CAMILO", "semaforo": "rojo", "venta": 764.29}, {"cliente": "CEVALLOS PEÑARRIETA RICARDO JOSUE", "codigo": "1316806890001C", "plan": "PLATA", "meta": 10, "logrados": 6, "faltante": 4, "avance": 60.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "semaforo": "amarillo", "venta": 893.14}, {"cliente": "MADECORTSA S.A.S.", "codigo": "1391931772001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "JARAMILLO ZAMBRANO BRAULIO ERNESTO", "semaforo": "rojo", "venta": 208.08}, {"cliente": "FERRETERIA ANDRADE S.A.S.", "codigo": "1391931897001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "semaforo": "rojo", "venta": 2088.12}, {"cliente": "FERROCA RM S.A.S.", "codigo": "1391937874001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "JARAMILLO ZAMBRANO BRAULIO ERNESTO", "semaforo": "rojo", "venta": 140.88}, {"cliente": "VELIN CARVAJAL MARCO VINICIO", "codigo": "1400108526001C", "plan": "ORO", "meta": 20, "logrados": 11, "faltante": 9, "avance": 55.0, "supervisor": "ALDAZ COCA JUAN ALEJANDRO", "vendedor": "GOMEZ POGGIO JOHN GENDRY", "semaforo": "amarillo", "venta": 1805.32}, {"cliente": "TORRES LEON LUZ MARINA", "codigo": "1400545644001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "ALDAZ COCA JUAN ALEJANDRO", "vendedor": "GOMEZ POGGIO JOHN GENDRY", "semaforo": "rojo", "venta": 603.29}, {"cliente": "BALBUCA MARTINEZ PAULO CESAR", "codigo": "1400755516001C", "plan": "PLATA", "meta": 10, "logrados": 5, "faltante": 5, "avance": 50.0, "supervisor": "ALDAZ COCA JUAN ALEJANDRO", "vendedor": "GOMEZ POGGIO JOHN GENDRY", "semaforo": "amarillo", "venta": 1271.85}, {"cliente": "FERRYACERO A&C S.A.S.", "codigo": "1498304873001C", "plan": "ORO", "meta": 20, "logrados": 5, "faltante": 15, "avance": 25.0, "supervisor": "ALDAZ COCA JUAN ALEJANDRO", "vendedor": "GOMEZ POGGIO JOHN GENDRY", "semaforo": "rojo", "venta": 2155.48}, {"cliente": "ORELLANA CARDENAS RUTH ANATOLIA", "codigo": "1500552342001C", "plan": "PLATA", "meta": 10, "logrados": 4, "faltante": 6, "avance": 40.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "semaforo": "amarillo", "venta": 1062.4}, {"cliente": "ALDAZ JACOME RODMAN ARTURO", "codigo": "1600274052001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "ALDAZ COCA JUAN ALEJANDRO", "vendedor": "VILLARROEL VERA DUBETH PATRICIO", "semaforo": "rojo", "venta": 1007}, {"cliente": "AMAN CARDENAS GRACE CAROLINA", "codigo": "1600644254001C", "plan": "PLATA", "meta": 10, "logrados": 7, "faltante": 3, "avance": 70.0, "supervisor": "ALDAZ COCA JUAN ALEJANDRO", "vendedor": "SOLANO QUEZADA JOSE ALBERTO", "semaforo": "verde", "venta": 514.52}, {"cliente": "PAREDES SARABIA MARIA ANGELICA", "codigo": "1600901050001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "ALDAZ COCA JUAN ALEJANDRO", "vendedor": "VILLARROEL VERA DUBETH PATRICIO", "semaforo": "rojo", "venta": 1099.55}, {"cliente": "LOOR BRAVO CARLOS WINTER", "codigo": "1706396569001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "MERA GARCIA JOSE NEXAR TEMISTOCLES", "semaforo": "rojo", "venta": 2822.13}, {"cliente": "CARRION CASTILLO ANA JUDITH", "codigo": "1711350726001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "FIGUEREDO OCHOA EVA ELIZABETH", "semaforo": "rojo", "venta": 315.36}, {"cliente": "LLERENA CAJILEMA PATRICIO ALEXANDER", "codigo": "1711698702001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "CALDERON BADILLO JUAN FRANCISCO", "vendedor": "TAMAYO PERUGACHI EFREN EDUARDO", "semaforo": "rojo", "venta": 553.85}, {"cliente": "MADRID PISCO IVAN DARIO", "codigo": "1712349735001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ANDRADE ZAMBRANO LEONARDO ARLEY", "semaforo": "rojo", "venta": 426.22}, {"cliente": "VEGA JIMENEZ GUADALUPE HOZET", "codigo": "1712530128001C", "plan": "PLATA", "meta": 10, "logrados": 6, "faltante": 4, "avance": 60.0, "supervisor": "ALDAZ COCA JUAN ALEJANDRO", "vendedor": "CULMA GUTIERREZ JORGE ELIECER", "semaforo": "amarillo", "venta": 1070.02}, {"cliente": "AGUILAR DAVILA JUANA DEIFILIA", "codigo": "1713832747001C", "plan": "PLATA", "meta": 10, "logrados": 8, "faltante": 2, "avance": 80.0, "supervisor": "BARROS COELLO DIEGO SEBASTIAN", "vendedor": "CAMPOVERDE VEGA JESSICA YADIRA", "semaforo": "verde", "venta": 1506.41}, {"cliente": "MONTALVAN ALVARADO LUIS ALBERTO", "codigo": "1714469945001C", "plan": "PLATA", "meta": 10, "logrados": 6, "faltante": 4, "avance": 60.0, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "BEDOYA ORBE LUIS RODRIGO", "semaforo": "amarillo", "venta": 841.54}, {"cliente": "GAIBOR NUÑEZ GUADALUPE LORENA", "codigo": "1716731029001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MENDOZA AREQUIPA PAUL ANDRES", "semaforo": "rojo", "venta": 234.29}, {"cliente": "QUISPE MENDEZ NORMA GABRIELA", "codigo": "1719248369001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "PROAÑO GUAMAN ANDRES EDUARDO", "vendedor": "SUASNAVAS SUASNAVAS FAUSTO DARIO", "semaforo": "rojo", "venta": 1282.1}, {"cliente": "GOMEZ GOMEZ ALIPIO NOE", "codigo": "1721329025001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "PROAÑO GUAMAN ANDRES EDUARDO", "vendedor": "SUASNAVAS SUASNAVAS FAUSTO DARIO", "semaforo": "rojo", "venta": 1465.58}, {"cliente": "SOLORZANO MORAN FANIA KATHERINE", "codigo": "1723106553001C", "plan": "PLATA", "meta": 10, "logrados": 5, "faltante": 5, "avance": 50.0, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MENDOZA AREQUIPA PAUL ANDRES", "semaforo": "amarillo", "venta": 525.59}, {"cliente": "GONZALEZ VILLARREAL ELVA YOJANA", "codigo": "1759838160001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "FIGUEREDO OCHOA EVA ELIZABETH", "semaforo": "rojo", "venta": 245.63}, {"cliente": "MORENO LASCANO MILTON GUILLERMO", "codigo": "1801283175001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "MERA GARCIA JOSE NEXAR TEMISTOCLES", "semaforo": "rojo", "venta": 319.58}, {"cliente": "GAVILANES ALDAS JANETH GUADALUPE", "codigo": "1802041770001C", "plan": "PLATA", "meta": 10, "logrados": 6, "faltante": 4, "avance": 60.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "BALLADARES CISNEROS GALO SANTIAGO", "semaforo": "amarillo", "venta": 707.97}, {"cliente": "HUGO MUÑOZ WILSON OSWALDO", "codigo": "1802272748001C", "plan": "PLATA", "meta": 10, "logrados": 5, "faltante": 5, "avance": 50.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "BALLADARES CISNEROS GALO SANTIAGO", "semaforo": "amarillo", "venta": 1617.34}, {"cliente": "FREIRE PEÑA ROLANDO RAMIRO", "codigo": "1802504397001C", "plan": "PLATA", "meta": 10, "logrados": 7, "faltante": 3, "avance": 70.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "BALLADARES CISNEROS GALO SANTIAGO", "semaforo": "verde", "venta": 352.67}, {"cliente": "FLORES RAMIREZ ROBERT ALEJANDRO", "codigo": "1802524452001C", "plan": "ORO", "meta": 20, "logrados": 1, "faltante": 19, "avance": 5.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "DELGADO COBEÑA JONATHAN RAMON", "semaforo": "rojo", "venta": 957.8}, {"cliente": "ORTIZ MORA EDWIN PATRICIO", "codigo": "1802844934001C", "plan": "PLATA", "meta": 10, "logrados": 4, "faltante": 6, "avance": 40.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "MOYANO GAIBOR JOSE ANDRES", "semaforo": "amarillo", "venta": 755.39}, {"cliente": "RUIZ VELASTEGUI KATTY ALEXANDRA", "codigo": "1802922425001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "DELGADO COBEÑA JONATHAN RAMON", "semaforo": "rojo", "venta": 157.21}, {"cliente": "ROJANO CASTRO PATRICIA JEANETTE", "codigo": "1803069085001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "BALLADARES CISNEROS GALO SANTIAGO", "semaforo": "rojo", "venta": 185.29}, {"cliente": "ESPINOZA GUERRERO ENIVER ROLANDO", "codigo": "1803254729001C", "plan": "PLATA", "meta": 10, "logrados": 4, "faltante": 6, "avance": 40.0, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "DIAZ ORTEGA DIGNO JAVIER", "semaforo": "amarillo", "venta": 561.59}, {"cliente": "GODOY GOMEZ XIMENA ALEXANDRA", "codigo": "1803384930001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "DELGADO COBEÑA JONATHAN RAMON", "semaforo": "rojo", "venta": 924.42}, {"cliente": "ROMO PEREZ ANDREA FERNANDA", "codigo": "1803864683001C", "plan": "PLATA", "meta": 10, "logrados": 2, "faltante": 8, "avance": 20.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "BALLADARES CISNEROS GALO SANTIAGO", "semaforo": "rojo", "venta": 862.66}, {"cliente": "RUIZ VELASTEGUI DANIEL ISRAEL", "codigo": "1804475000001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "DELGADO COBEÑA JONATHAN RAMON", "semaforo": "rojo", "venta": 763.02}, {"cliente": "COMERCIO E INDUSTRIAS RAMIRO NARANJO CIA.LTDA.", "codigo": "1890099307001C", "plan": "PLATA", "meta": 10, "logrados": 8, "faltante": 2, "avance": 80.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "DELGADO COBEÑA JONATHAN RAMON", "semaforo": "verde", "venta": 1154.81}, {"cliente": "FREVIUNO CIA LTDA", "codigo": "1891751660001C", "plan": "PLATA", "meta": 10, "logrados": 4, "faltante": 6, "avance": 40.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "BALLADARES CISNEROS GALO SANTIAGO", "semaforo": "amarillo", "venta": 282.66}, {"cliente": "COMERCIAL MASABANDA", "codigo": "1891804950001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "BALLADARES CISNEROS GALO SANTIAGO", "semaforo": "rojo", "venta": 144.25}, {"cliente": "FERREPATATE S.A.S", "codigo": "1891809510001C", "plan": "PLATA", "meta": 10, "logrados": 8, "faltante": 2, "avance": 80.0, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "CAGUANA FONSECA STALIN GABRIEL", "semaforo": "verde", "venta": 607.88}, {"cliente": "FERNANDEZ SAAVEDRA JORGE LUIS", "codigo": "1900453349001C", "plan": "PLATA", "meta": 10, "logrados": 3, "faltante": 7, "avance": 30.0, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "ANDRADE VÁSQUEZ LUIS GUILLERMO", "semaforo": "rojo", "venta": 390.77}, {"cliente": "BANSHUY TOABANDA JOSE MANUEL", "codigo": "2100259908001C", "plan": "PLATA", "meta": 10, "logrados": 6, "faltante": 4, "avance": 60.0, "supervisor": "ALDAZ COCA JUAN ALEJANDRO", "vendedor": "CULMA GUTIERREZ JORGE ELIECER", "semaforo": "amarillo", "venta": 1045.43}, {"cliente": "IBARRA GORDILLO MAYRA GABRIELA", "codigo": "2100511670001C", "plan": "PLATA", "meta": 10, "logrados": 7, "faltante": 3, "avance": 70.0, "supervisor": "ALDAZ COCA JUAN ALEJANDRO", "vendedor": "CULMA GUTIERREZ JORGE ELIECER", "semaforo": "verde", "venta": 525.98}, {"cliente": "ERAS SALTOS JONATHAN WILFRIDO", "codigo": "2100750906001C", "plan": "PLATA", "meta": 10, "logrados": 4, "faltante": 6, "avance": 40.0, "supervisor": "ALDAZ COCA JUAN ALEJANDRO", "vendedor": "CULMA GUTIERREZ JORGE ELIECER", "semaforo": "amarillo", "venta": 733.44}, {"cliente": "TAMAYO VILLALTA ELVIS PATRICIO", "codigo": "2101064968001C", "plan": "PLATA", "meta": 10, "logrados": 7, "faltante": 3, "avance": 70.0, "supervisor": "ALDAZ COCA JUAN ALEJANDRO", "vendedor": "SOLANO QUEZADA JOSE ALBERTO", "semaforo": "verde", "venta": 790.77}, {"cliente": "MOREIRA NAVARRETE JENIFFER LISBETH", "codigo": "2300022601001C", "plan": "PLATA", "meta": 10, "logrados": 8, "faltante": 2, "avance": 80.0, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "FIGUEREDO OCHOA EVA ELIZABETH", "semaforo": "verde", "venta": 546.89}, {"cliente": "ROMERO BARROS GONZALO ANDRES", "codigo": "2300308570001C", "plan": "PLATA", "meta": 10, "logrados": 1, "faltante": 9, "avance": 10.0, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MENESES MERA CARLOS ENRIQUE", "semaforo": "rojo", "venta": 251.6}], "riesgo": [{"cliente": "QUIZHPI QUIZHPI HUGO MARCELO", "codigo": "0102070604001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "PATIÑO RAMON JUAN CARLOS", "venta": 262.06}, {"cliente": "CARPIO CORNEJO FRANCISCO LEONARDO", "codigo": "0102191590001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "PATIÑO RAMON JUAN CARLOS", "venta": 56.4}, {"cliente": "BENAVIDES JIMENEZ LUIS CARLOS", "codigo": "0102769957001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "PINTO AYALA CARLOS LUIS", "venta": 195.65}, {"cliente": "INGA CHASI PAOLA ALEXANDRA", "codigo": "0103528469001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "PAUCAR VALLADARES FELIX ISAIAS", "venta": 176.3}, {"cliente": "CORPORACION M&M MEGASEO CIA.LTDA.", "codigo": "0190433315001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "PINTO AYALA CARLOS LUIS", "venta": 484.8}, {"cliente": "CONTRERAS ALVAREZ OSCAR MARCELO", "codigo": "0301078564001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "PAUCAR VALLADARES FELIX ISAIAS", "venta": 292.17}, {"cliente": "BALAREZO CRUZ GLORIA MARGOTH", "codigo": "0501686687001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "MOYANO GAIBOR JOSE ANDRES", "venta": 348.9}, {"cliente": "ZAMBONINO CAYO PATRICIA FERNANDA", "codigo": "0503106023001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "MOYANO GAIBOR JOSE ANDRES", "venta": 373.32}, {"cliente": "LLAMUCA OROZCO VERONICA ALEXANDRA", "codigo": "0603927260001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "MOYANO GAIBOR JOSE ANDRES", "venta": 185.6}, {"cliente": "LEON GUTAMA BLANCA CONCEPCION", "codigo": "0701951618001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "AVEIGA ESPINOZA JAIRO JONATHAN", "venta": 117.49}, {"cliente": "DIMACSAORO S.A.", "codigo": "0791770793001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "BARROS COELLO DIEGO SEBASTIAN", "vendedor": "PATIÑO FLORES OSWALDO JAVIER", "venta": 2376.62}, {"cliente": "MATAMOROS MORENO ROSA ALEMANIA", "codigo": "0910647304001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ANDRADE ZAMBRANO LEONARDO ARLEY", "venta": 13157.28}, {"cliente": "LAINEZ ALEJANDRO MARJORIE CECIBELL", "codigo": "0912152980001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "MERA BERMUDEZ VILBERTO ASTOLFO", "venta": 569.09}, {"cliente": "SALAS VARGAS ABEL PATRICIO", "codigo": "0914096417001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ALVAREZ ALVARADO JOSE LUIS", "venta": 135.66}, {"cliente": "CAMPOVERDE LEON WALTER ARTURO", "codigo": "0917202749001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "LINCE ORTEGA CHRISTOPHER LENIN", "venta": 208.59}, {"cliente": "PARRALES LIRIANO CARLOS JULIO", "codigo": "0917863953001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "DIAZ GARCIA JEFFERSON PAUL", "venta": 297.5}, {"cliente": "LITUMA RAMIREZ RUTH ELSA", "codigo": "0921638813001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "GONZALEZ MERA SEGUNDO LEONARDO", "venta": 1094.31}, {"cliente": "IMPORTADORA Y DISTRIBUIDORA REMEDHSU S.A.", "codigo": "0993148148001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ALVAREZ ALVARADO JOSE LUIS", "venta": 549.45}, {"cliente": "LUBRIPERNOS S.A.", "codigo": "0993371586001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ANDRADE ZAMBRANO LEONARDO ARLEY", "venta": 114.01}, {"cliente": "TITUANA MEDINA JENNY PATRICIA", "codigo": "1104645237001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "PATIÑO RAMON JUAN CARLOS", "venta": 147.44}, {"cliente": "DELGADO COPPIANO JORGE RODOLFO", "codigo": "1300324215001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "venta": 776.17}, {"cliente": "ROMERO VERA MARIA DEL CARMEN", "codigo": "1303674574001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "VARGAS MOREIRA ARACELY LEONOR", "venta": 411.36}, {"cliente": "NAVARRO IZURIETA SANTIAGO JAVIER", "codigo": "1307348167001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "MERA GARCIA JOSE NEXAR TEMISTOCLES", "venta": 1551.43}, {"cliente": "MEDRANDA LAZ JOSE HERMOGENES", "codigo": "1308623071001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "MERA GARCIA JOSE NEXAR TEMISTOCLES", "venta": 403.48}, {"cliente": "ROCA REYNA PAUL DAVID", "codigo": "1308867314001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "QUINDE VALDEZ WILLY ANDRES", "venta": 3680.27}, {"cliente": "MERO VELEZ ROBERTH EUCLIDES", "codigo": "1309943775001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "QUINDE VALDEZ WILLY ANDRES", "venta": 497.07}, {"cliente": "ZAMBRANO CUVI LOURDES NATALY", "codigo": "1310468887001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "venta": 1164}, {"cliente": "BRAVO DELGADO LUIS ALBERTO", "codigo": "1311299257001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "JARAMILLO ZAMBRANO BRAULIO ERNESTO", "venta": 499.28}, {"cliente": "ESPINALES CARRILLO FANNY LETICIA", "codigo": "1311436453001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "venta": 618.59}, {"cliente": "ALCIVAR LOOR EISTEN STEVEN", "codigo": "1313903559001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "QUINDE VALDEZ WILLY ANDRES", "venta": 132.5}, {"cliente": "FERRETERIA LA 15 S.A.", "codigo": "1391792166001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "JARAMILLO ZAMBRANO BRAULIO ERNESTO", "venta": 670.78}, {"cliente": "ANDRADE SARZOSA ISRAEL PATRICIO", "codigo": "1716947575001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "PROAÑO GUAMAN ANDRES EDUARDO", "vendedor": "SUASNAVAS SUASNAVAS FAUSTO DARIO", "venta": 153.89}, {"cliente": "POZO CORAL LUIS ALFREDO", "codigo": "1717611881001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MENESES MERA CARLOS ENRIQUE", "venta": 627.3}, {"cliente": "CASTILLO SARANGO YADIRA ELIZABETH", "codigo": "1718965351001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MENESES MERA CARLOS ENRIQUE", "venta": 1124.19}, {"cliente": "VACA MATABAY DIEGO ALBERTO", "codigo": "1721102273001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "PROAÑO GUAMAN ANDRES EDUARDO", "vendedor": "SUASNAVAS SUASNAVAS FAUSTO DARIO", "venta": 421.05}, {"cliente": "PARRALES CALVACHE MARCOS ALFONSO", "codigo": "1722153614001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "MENDOZA FIGUEROA JOAN CAMILO", "venta": 265.4}, {"cliente": "DELGADO SANTIESTEBAN EVELYN", "codigo": "1756419931001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "CALDERON BADILLO JUAN FRANCISCO", "vendedor": "TAMAYO PERUGACHI EFREN EDUARDO", "venta": 304.41}, {"cliente": "MORALES NEGRIN LEONARDO JOSE", "codigo": "1758673659001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "PROAÑO GUAMAN ANDRES EDUARDO", "vendedor": "RIVERA LOZADA ROXY DAYANA", "venta": 813.84}, {"cliente": "CASTRO PAZMIÑO ELINA GENOVEVA", "codigo": "1801395508001C", "plan": "PLATA", "meta": 10, "faltante": 10, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "DELGADO COBEÑA JONATHAN RAMON", "venta": 161.61}], "acumulado": [{"cliente": "TRELLES MENDEZ ARTURO HOMERO", "codigo": "0102166717001C", "plan": "PLATA", "meses": 2, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "QUINDE DELGADO LUIS FERNANDO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "CABRERA ORTIZ ANDREA DEL CARMEN", "codigo": "0104160692001C", "plan": "PLATA", "meses": 2, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "QUINDE DELGADO LUIS FERNANDO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "PAREDES CAJAMARCA HECTOR BAYRON", "codigo": "0106824022001C", "plan": "PLATA", "meses": 2, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ESTRELLA DELGADO HECTOR EDUARDO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "PADILLA VILLEGAS JEANNY CAROL", "codigo": "0152655379001C", "plan": "PLATA", "meses": 2, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "PATIÑO RAMON JUAN CARLOS", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "LEON REINOSO BERTA IRENE-FERRETERIA EL PERNO", "codigo": "0300950946001C", "plan": "PLATA", "meses": 2, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ESTRELLA DELGADO HECTOR EDUARDO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "CONTRERAS ALVAREZ OSCAR MARCELO", "codigo": "0301078564001C", "plan": "PLATA", "meses": 2, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "PAUCAR VALLADARES FELIX ISAIAS", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "BALLADARES ZUMBA LUIS JAIME", "codigo": "0502132095001C", "plan": "PLATA", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "MOYANO GAIBOR JOSE ANDRES", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "MISE CHANALATA HUGO FABIAN", "codigo": "0502416555001C", "plan": "PLATA", "meses": 2, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MUÑOZ MORAN ROBINSON JAVIER", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "SANTO VELASQUEZ MARGARITA EFIGENIA", "codigo": "0504334046001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "DUQUE DISTRIBUCIONES DISTRIDUQUE S.A.S.", "codigo": "0591764077001C", "plan": "PLATA", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "MOYANO GAIBOR JOSE ANDRES", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "PAREDES ORTIZ INES MARIA", "codigo": "0601149644001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "JARAMILLO ZAMBRANO BRAULIO ERNESTO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "VALDIVIEZO CAMACHO MAGALI ALEXANDRA", "codigo": "0602053704001C", "plan": "PLATA", "meses": 2, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ESTRELLA DELGADO HECTOR EDUARDO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "MAJI YUNDA PEDRO MANUEL", "codigo": "0602325839001C", "plan": "PLATA", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "BALLADARES CISNEROS GALO SANTIAGO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "SALAO YUMISACA CARLOS ARTURO", "codigo": "0603233727001C", "plan": "PLATA", "meses": 2, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "DIAZ ORTEGA DIGNO JAVIER", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "GUACHO GUADO EDMUNDO SAID", "codigo": "0604321448001C", "plan": "ORO", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "NAVARRETE LLAMUCA CRISTIAN GERMAN", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "GUNSHA LAMIÑA MARIA MARTHA", "codigo": "0604990077001C", "plan": "PLATA", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "BALLADARES CISNEROS GALO SANTIAGO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "GALLARDO RAMIA CARLOS ENRIQUE", "codigo": "0701741258001C", "plan": "PLATA", "meses": 2, "supervisor": "BARROS COELLO DIEGO SEBASTIAN", "vendedor": "PATIÑO FLORES OSWALDO JAVIER", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "RAMON QUEZADA MANUEL BOLIVAR", "codigo": "0702877135001C", "plan": "PLATA", "meses": 2, "supervisor": "BARROS COELLO DIEGO SEBASTIAN", "vendedor": "CAMPOVERDE VEGA JESSICA YADIRA", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ROMAN ROMAN GALO PATRICIO", "codigo": "0703087288001C", "plan": "PLATA", "meses": 2, "supervisor": "BARROS COELLO DIEGO SEBASTIAN", "vendedor": "CAMPOVERDE VEGA JESSICA YADIRA", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ROMERO GUEVARA JUAN CARLOS", "codigo": "0703916643001C", "plan": "PLATA", "meses": 2, "supervisor": "BARROS COELLO DIEGO SEBASTIAN", "vendedor": "CAMPOVERDE VEGA JESSICA YADIRA", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "CUENCA VELASCO LUIS FABRICIO", "codigo": "0703957522001C", "plan": "PLATA", "meses": 2, "supervisor": "BARROS COELLO DIEGO SEBASTIAN", "vendedor": "CAMPOVERDE VEGA JESSICA YADIRA", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "VERA MENDOZA BELLY MARIBEL", "codigo": "0705072353001C", "plan": "PLATA", "meses": 2, "supervisor": "PIZARRO QUEZADA MIGUEL ANGEL", "vendedor": "PARRA MORALES VICENTE VLADIMIR", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "FERRETERIA MATUTE S.A.S.", "codigo": "0791840922001C", "plan": "PLATA", "meses": 2, "supervisor": "BARROS COELLO DIEGO SEBASTIAN", "vendedor": "CAMPOVERDE VEGA JESSICA YADIRA", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "CABRERA CABRERA ANDREA GEANINE", "codigo": "0802746024001C", "plan": "PLATA", "meses": 2, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MENDOZA AREQUIPA PAUL ANDRES", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ASTUDILLO LEON FREDDY EDUARDO", "codigo": "0910967777001C", "plan": "PLATA", "meses": 2, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ANDRADE ZAMBRANO LEONARDO ARLEY", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ORELLANA ZAMBRANO CARMEN DOLORES", "codigo": "0915702492001C", "plan": "PLATA", "meses": 2, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ESTRELLA DELGADO HECTOR EDUARDO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ARCE SARMIENTO ELSA MARIANELA", "codigo": "0916453715001C", "plan": "PLATA", "meses": 2, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ESTRELLA DELGADO HECTOR EDUARDO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "VERA VASQUEZ EDWIN ARCENIO", "codigo": "0917082745001C", "plan": "PLATA", "meses": 2, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "DIAZ ORTEGA DIGNO JAVIER", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "BAGUA CHIMBOLEMA LAURA DOLORES", "codigo": "0919808170001C", "plan": "PLATA", "meses": 2, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "SUAREZ VILLAFUERTE ERLING STALIN", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "QUITO MUYULEMA MELIDA BEATRIZ", "codigo": "0923577373001C", "plan": "ORO", "meses": 2, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "DIAZ GARCIA JEFFERSON PAUL", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "CHACHA RIVERA VICTOR ANDRES", "codigo": "0923887046001C", "plan": "PLATA", "meses": 2, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "DIAZ GARCIA JEFFERSON PAUL", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "DIAZ RIVERA KATHERINE LILIBETH", "codigo": "0924142862001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "QUIZHPI SUPACELA MAYRA AZUCENA", "codigo": "0924155948001C", "plan": "PLATA", "meses": 2, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ANDRADE ZAMBRANO LEONARDO ARLEY", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "GAVILANEZ URIBE SOFIA STEFANIE", "codigo": "0927491407001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "SORIANO VILLAMAR LILIANA VALENTINA", "codigo": "0951224369001C", "plan": "PLATA", "meses": 2, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ALVAREZ ALVARADO JOSE LUIS", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "FERNANDEZ GONZALEZ JEAN CARLOS", "codigo": "0955015177001C", "plan": "PLATA", "meses": 2, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ESTRELLA DELGADO HECTOR EDUARDO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "GARCIA OTNIEL JOSIAS", "codigo": "0962648226001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "MENDOZA FIGUEROA JOAN CAMILO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "IMPORTADORA ALBERTO PAREDES S.A. IMPORALPA", "codigo": "0992592230001C", "plan": "PLATA", "meses": 2, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "SUAREZ VILLAFUERTE ERLING STALIN", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "FERRETERIA LEON S.A. FERRILEON", "codigo": "0992595051001C", "plan": "PLATA", "meses": 2, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "MERA BERMUDEZ VILBERTO ASTOLFO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "DERGARASERVICES S.A.", "codigo": "0992636696001C", "plan": "PLATA", "meses": 2, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ALAY MARCILLO PATRICIA DEL PILAR", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "FERRETERIA-FABRIMAR S.A.", "codigo": "0993056669001C", "plan": "PLATA", "meses": 2, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "DIAZ ORTEGA DIGNO JAVIER", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "PERNOS LUMITEC PERLUMITEC S. A.", "codigo": "0993156779001C", "plan": "PLATA", "meses": 2, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ANDRADE ZAMBRANO LEONARDO ARLEY", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "FERRETEORO S.A.S.", "codigo": "0993392041001C", "plan": "PLATA", "meses": 2, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ALVAREZ ALVARADO JOSE LUIS", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "MENDOZA LEMA NANCY FAVIOLA", "codigo": "1203080674001C", "plan": "PLATA", "meses": 2, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ARIAS MACIAS CARLOS EVELIO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "GARCIA CHAGUAY KARINA ALEXANDRA", "codigo": "1203968589001C", "plan": "PLATA", "meses": 2, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ARIAS MACIAS CARLOS EVELIO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "GUERRERO BENAVIDEZ HERNAN ARNULFO", "codigo": "1204244527001C", "plan": "PLATA", "meses": 2, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ARIAS MACIAS CARLOS EVELIO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ZAPATA FUENTES STALIN JAVIER", "codigo": "1205728197001C", "plan": "ORO", "meses": 2, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ESTRELLA DELGADO HECTOR EDUARDO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ARROBA DORADO MIRIAM ISAURA", "codigo": "1206047050001C", "plan": "PLATA", "meses": 2, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "SIG-TU LEON KENZOU ANDRES", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "YANEZ HURTADO RUTH BETZABETH", "codigo": "1250417928001C", "plan": "PLATA", "meses": 2, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ARIAS MACIAS CARLOS EVELIO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "DELGADO COPPIANO JORGE RODOLFO", "codigo": "1300324215001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ALCIVAR CEVALLOS GLORIA BETTY", "codigo": "1303083172001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "MACIAS QUIJIJE JOSE ISAURO", "codigo": "1303752586001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "CORDOVA RISCO MILCIADES VITERVO", "codigo": "1303841520001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "HERNANDEZ LOPEZ WILSON ANTONIO", "codigo": "1304095464001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "QUINDE VALDEZ WILLY ANDRES", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "GARCIA GARCIA MARIA EULALIA", "codigo": "1305506675001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "PEÑARRIETA PEÑARRIETA MAGALY JANETH", "codigo": "1306946367001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "LOOR MURILLO SANDRA DOLORES", "codigo": "1307376564001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "MERA GARCIA JOSE NEXAR TEMISTOCLES", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "MERO FERNANDEZ DENNYS STALIN", "codigo": "1308155140001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "HARO SOLORZANO FRANKLIN GUSTAVO", "codigo": "1308278181001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ROCA REYNA PAUL DAVID", "codigo": "1308867314001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "QUINDE VALDEZ WILLY ANDRES", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ALAVA BRIONES LEITON HOMERO", "codigo": "1310233554001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ROSS CAMPOZANO BRYAN EMIR", "codigo": "1310933567001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "CEVALLOS DOMINGUEZ EDDY GEOMAR", "codigo": "1310990492001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "GILER GILER EMELY JAHAIRA", "codigo": "1311248809001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ESPINALES CARRILLO FANNY LETICIA", "codigo": "1311436453001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "LOOR PARRAGA JESSICA KATERINE", "codigo": "1311451148001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ZAMBRANO PARRAGA WILMER EDUARDO", "codigo": "1311714313001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "GONZALEZ RAMIREZ FERNELIX", "codigo": "1311860967001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "JARAMILLO ZAMBRANO BRAULIO ERNESTO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ALCIVAR CEDEÑO JOSE IVAN", "codigo": "1312020561001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "BERMUDEZ CEVALLOS DAVID FERNANDO", "codigo": "1312197237001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "CORDOVA ALCIVAR GABRIEL VITERVO", "codigo": "1312199167001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "NAVIA MACIAS FRANK WILLIAN", "codigo": "1312408360001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "MENDOZA FIGUEROA JOAN CAMILO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "BAQUE CHAVEZ DOLORES ANGELA", "codigo": "1312450974001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "MUÑOZ MINAYA MONICA MARISOL", "codigo": "1312535477001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "BRAVO CEDEÑO ANDRES HUMBERTO", "codigo": "1312616798001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ROMERO GILER RUBEN CALIXTO", "codigo": "1312683228001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "LUCAS CARRILLO XAVIER ALEXANDER", "codigo": "1313992552001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "LOOR FLORES JONATHAN ARALDO", "codigo": "1314068345001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "CHAVEZ MOREIRA DAYANA MONSERRATE", "codigo": "1315024008001C", "plan": "PLATA", "meses": 2, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MENDOZA AREQUIPA PAUL ANDRES", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "PALMA VILLAVICENCIO BRYAN FERNANDO", "codigo": "1315528255001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "MENDOZA FIGUEROA JOAN CAMILO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "VASQUEZ PONCE CELIA NARCISA", "codigo": "1350072227001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "JARAMILLO ZAMBRANO BRAULIO ERNESTO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "TERAN ALAVA ROSA ANGELICA", "codigo": "1351655830001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "RODRIGUEZ ALCIVAR JOSE RAFAEL", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "FERROCA RM S.A.S.", "codigo": "1391937874001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "JARAMILLO ZAMBRANO BRAULIO ERNESTO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "VELIN CARVAJAL MARCO VINICIO", "codigo": "1400108526001C", "plan": "ORO", "meses": 2, "supervisor": "ALDAZ COCA JUAN ALEJANDRO", "vendedor": "GOMEZ POGGIO JOHN GENDRY", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "TORRES TORRES JENNY CATALINA", "codigo": "1400339899001C", "plan": "PLATA", "meses": 2, "supervisor": "ALDAZ COCA JUAN ALEJANDRO", "vendedor": "GOMEZ POGGIO JOHN GENDRY", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "URGILEZ VAZQUEZ MAYRA ISMENE", "codigo": "1400452452001C", "plan": "PLATA", "meses": 2, "supervisor": "ALDAZ COCA JUAN ALEJANDRO", "vendedor": "GOMEZ POGGIO JOHN GENDRY", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "TORRES LEON LUZ MARINA", "codigo": "1400545644001C", "plan": "PLATA", "meses": 2, "supervisor": "ALDAZ COCA JUAN ALEJANDRO", "vendedor": "GOMEZ POGGIO JOHN GENDRY", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "DAZA PINCAY JHON ENDERSON", "codigo": "1401074503001C", "plan": "PLATA", "meses": 2, "supervisor": "ALDAZ COCA JUAN ALEJANDRO", "vendedor": "GOMEZ POGGIO JOHN GENDRY", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ORELLANA CARDENAS RUTH ANATOLIA", "codigo": "1500552342001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ZAMBRANO NEVAREZ BLANCA EUGENIA", "codigo": "1706995154001C", "plan": "PLATA", "meses": 2, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MENDOZA AREQUIPA PAUL ANDRES", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "JUMBO TORRES TERESA ALVANI", "codigo": "1709189995001C", "plan": "PLATA", "meses": 2, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MENDOZA AREQUIPA PAUL ANDRES", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "AGUILAR DAVILA JUANA DEIFILIA", "codigo": "1713832747001C", "plan": "PLATA", "meses": 2, "supervisor": "BARROS COELLO DIEGO SEBASTIAN", "vendedor": "CAMPOVERDE VEGA JESSICA YADIRA", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ANDRADE ZAMBRANO JUAN CARLOS", "codigo": "1715772461001C", "plan": "PLATA", "meses": 2, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MUÑOZ MORAN ROBINSON JAVIER", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ZURITA GUEVARA DAVID ALEJANDRO", "codigo": "1718030321001C", "plan": "PLATA", "meses": 2, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MENESES MERA CARLOS ENRIQUE", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "CASTILLO SARANGO YADIRA ELIZABETH", "codigo": "1718965351001C", "plan": "PLATA", "meses": 2, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MENESES MERA CARLOS ENRIQUE", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "VERA SANCHEZ EVELIN GABRIELA", "codigo": "1721217295001C", "plan": "PLATA", "meses": 2, "supervisor": "ALDAZ COCA JUAN ALEJANDRO", "vendedor": "CULMA GUTIERREZ JORGE ELIECER", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "CAJAS SEVILLA DANNY DARIO", "codigo": "1721592465001C", "plan": "ORO", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "DELGADO COBEÑA JONATHAN RAMON", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "AGUILAR REYES MARCOS ANTONIO", "codigo": "1724138407001C", "plan": "PLATA", "meses": 2, "supervisor": "BARROS COELLO DIEGO SEBASTIAN", "vendedor": "CABRERA VALAREZO WALNIS AGUSTO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ALCIVAR ACOSTA BRYAN GERARDO", "codigo": "1725210783001C", "plan": "PLATA", "meses": 2, "supervisor": "GARCIA TOALA MIGUEL ANGEL", "vendedor": "SORNOZA MENENDEZ RUBEN DARIO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "YANEZ ALAY KAREN YOHANA", "codigo": "1729981843001C", "plan": "PLATA", "meses": 2, "supervisor": "MOSQUERA ALARCON RICHARD AGUSTIN", "vendedor": "ANDRADE ZAMBRANO LEONARDO ARLEY", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "BASANTES PEREZ LUIS RODRIGO", "codigo": "1801709302001C", "plan": "PLATA", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "BALLADARES CISNEROS GALO SANTIAGO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "GAVILANES ALDAS JANETH GUADALUPE", "codigo": "1802041770001C", "plan": "PLATA", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "BALLADARES CISNEROS GALO SANTIAGO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "HUGO MUÑOZ WILSON OSWALDO", "codigo": "1802272748001C", "plan": "PLATA", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "BALLADARES CISNEROS GALO SANTIAGO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "VILLACRES HARO MARIA GUADALUPE", "codigo": "1802385870001C", "plan": "PLATA", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "BALLADARES CISNEROS GALO SANTIAGO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "FLORES NUÑEZ EDGAR GONZALO", "codigo": "1802544880001C", "plan": "PLATA", "meses": 2, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "ZAMBRANO JORDAN JOSE LUIS", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "MELO GUERRERO DELSIDA MIRELA", "codigo": "1802589828001C", "plan": "ORO", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "DELGADO COBEÑA JONATHAN RAMON", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "RUIZ VELASTEGUI KATTY ALEXANDRA", "codigo": "1802922425001C", "plan": "PLATA", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "DELGADO COBEÑA JONATHAN RAMON", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ROJANO CASTRO PATRICIA JEANETTE", "codigo": "1803069085001C", "plan": "PLATA", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "BALLADARES CISNEROS GALO SANTIAGO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "GODOY GOMEZ XIMENA ALEXANDRA", "codigo": "1803384930001C", "plan": "PLATA", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "DELGADO COBEÑA JONATHAN RAMON", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "GARCES FREIRE ALEXANDER SANTIAGO", "codigo": "1803571213001C", "plan": "PLATA", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "DELGADO COBEÑA JONATHAN RAMON", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "PACHECO SALAZAR WILSON FABIAN", "codigo": "1803709003001C", "plan": "PLATA", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "DELGADO COBEÑA JONATHAN RAMON", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "AIMARA GUANIN DIEGO PAUL", "codigo": "1804777470001C", "plan": "PLATA", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "CAGUANA FONSECA STALIN GABRIEL", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "SEIXAS CEDEÑO ESTEFANY ELIZABETH", "codigo": "1805464193001C", "plan": "PLATA", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "BALLADARES CISNEROS GALO SANTIAGO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "COMERCIAL MASABANDA", "codigo": "1891804950001C", "plan": "PLATA", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "BALLADARES CISNEROS GALO SANTIAGO", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "CORPORACION COMERCIAL SANTILLAN", "codigo": "1891806848001C", "plan": "PLATA", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "DELGADO COBEÑA JONATHAN RAMON", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "CHAMBA MASACHE NANCY JANETH", "codigo": "2200015465001C", "plan": "PLATA", "meses": 2, "supervisor": "PEREZ CHERREZ DIEGO ARMANDO", "vendedor": "MOYANO GAIBOR JOSE ANDRES", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "MOREIRA NAVARRETE JENIFFER LISBETH", "codigo": "2300022601001C", "plan": "PLATA", "meses": 2, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "FIGUEREDO OCHOA EVA ELIZABETH", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "ROMERO BARROS GONZALO ANDRES", "codigo": "2300308570001C", "plan": "PLATA", "meses": 2, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "MENESES MERA CARLOS ENRIQUE", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "FERRETERIA-CARLIN S.A.S.", "codigo": "2390638372001C", "plan": "PLATA", "meses": 2, "supervisor": "CELI ZAMBRANO DARWIN XAVIER", "vendedor": "FIGUEREDO OCHOA EVA ELIZABETH", "cumplio_mayo": true, "cumplio_junio": true}, {"cliente": "CORPORACIÓN JARAMILLO PINTO JAPCO S.A.S.", "codigo": "2490406703001C", "plan": "PLATA", "meses": 2, "supervisor": "PRADO MACANCHI PABLO PACLITO", "vendedor": "DIAZ ORTEGA DIGNO JAVIER", "cumplio_mayo": true, "cumplio_junio": true}]};
+let charts = {};
+let filters = { supervisor:'ALL', vendedor:'ALL' };
+
+function allRows(){ return [...DATA.proceso, ...DATA.riesgo, ...DATA.acumulado]; }
+
+function uniqueSorted(arr){ return [...new Set(arr)].sort((a,b)=>a.localeCompare(b,'es')); }
+
+function initFilters(){
+  const supSel = document.getElementById('filtroSupervisor');
+  const supervisores = uniqueSorted(allRows().map(r=>r.supervisor));
+  supervisores.forEach(s=>{
+    const o = document.createElement('option'); o.value=s; o.textContent=s; supSel.appendChild(o);
+  });
+  updateVendedorOptions();
+  supSel.addEventListener('change', ()=>{ filters.supervisor = supSel.value; updateVendedorOptions(); renderAll(); });
+  document.getElementById('filtroVendedor').addEventListener('change', (e)=>{ filters.vendedor = e.target.value; renderAll(); });
+  document.getElementById('btnReset').addEventListener('click', ()=>{
+    filters = {supervisor:'ALL', vendedor:'ALL'};
+    supSel.value='ALL';
+    updateVendedorOptions();
+    document.getElementById('filtroVendedor').value='ALL';
+    renderAll();
+  });
+}
+
+function updateVendedorOptions(){
+  const vendSel = document.getElementById('filtroVendedor');
+  const prevVal = vendSel.value || 'ALL';
+  vendSel.innerHTML = '<option value="ALL">Todos los vendedores</option>';
+  const pool = filters.supervisor==='ALL' ? allRows() : allRows().filter(r=>r.supervisor===filters.supervisor);
+  const vendedores = uniqueSorted(pool.map(r=>r.vendedor));
+  vendedores.forEach(v=>{ const o=document.createElement('option'); o.value=v; o.textContent=v; vendSel.appendChild(o); });
+  if(vendedores.includes(prevVal)){ vendSel.value = prevVal; } else { filters.vendedor='ALL'; }
+}
+
+function getFiltered(arr){
+  return arr.filter(r =>
+    (filters.supervisor==='ALL' || r.supervisor===filters.supervisor) &&
+    (filters.vendedor==='ALL' || r.vendedor===filters.vendedor)
+  );
+}
+
+function countBy(arr, key, top=null){
+  const m = {};
+  arr.forEach(r=>{ m[r[key]] = (m[r[key]]||0)+1; });
+  let entries = Object.entries(m).sort((a,b)=>b[1]-a[1]);
+  if(top) entries = entries.slice(0, top);
+  return entries;
+}
+
+const CHART_PALETTE = ['#3E7CB1','#5FA8A0','#F4B400','#E4483C','#8a97a1','#6C8FBF','#2E9E5B','#B0757A','#7C93A6','#C97C3D'];
+
+function makeBar(ctx, labels, values, horizontal=true, colorFn=null){
+  return new Chart(ctx, {
+    type:'bar',
+    data:{ labels, datasets:[{ data: values, backgroundColor: colorFn ? labels.map(colorFn) : CHART_PALETTE, borderRadius:4, maxBarThickness: 26 }]},
+    options:{
+      indexAxis: horizontal ? 'y' : 'x',
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false} },
+      scales:{
+        x:{ grid:{color:'#232b32'}, ticks:{color:'#8a97a1', font:{size:11}} },
+        y:{ grid:{display:false}, ticks:{color:'#e9eef1', font:{size:11}} }
+      }
+    }
+  });
+}
+
+function makeDonut(ctx, labels, values){
+  return new Chart(ctx, {
+    type:'doughnut',
+    data:{ labels, datasets:[{ data: values, backgroundColor: CHART_PALETTE, borderColor:'#171e24', borderWidth:2 }]},
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:'62%',
+      plugins:{ legend:{ position:'right', labels:{ color:'#e9eef1', font:{size:10.5}, boxWidth:10, padding:8 } } }
+    }
+  });
+}
+
+function destroy(id){ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }
+
+function semaforoPill(sem){
+  const label = sem==='verde' ? 'Verde' : sem==='amarillo' ? 'Amarillo' : 'Rojo';
+  return `<span class="pill pill-${sem}"><span class="dot dot-${sem}"></span>${label}</span>`;
+}
+
+function renderKPIs(p,r,a){
+  document.getElementById('kpiProceso').textContent = p.length;
+  document.getElementById('kpiRiesgo').textContent = r.length;
+  const mayo = a.filter(x=>x.cumplio_mayo).length;
+  const junio = a.filter(x=>x.cumplio_junio).length;
+  const ambos = a.filter(x=>x.cumplio_mayo && x.cumplio_junio).length;
+  document.getElementById('kpiMayo').textContent = mayo;
+  document.getElementById('kpiJunio').textContent = junio;
+  document.getElementById('kpiAmbos').textContent = ambos;
+
+  const totalPositivos = mayo + junio; // cumplidos
+  const totalRegistros = p.length + r.length + a.length*2; // proceso+riesgo no cumplen; acumulado cuenta mayo+junio
+  const totalNoCumplen = p.length + r.length;
+  const pct = (totalPositivos + totalNoCumplen) > 0 ? Math.round((totalPositivos/(totalPositivos+totalNoCumplen))*100) : 0;
+  document.getElementById('kpiPctGeneral').textContent = pct + '%';
+
+  const codesSet = new Set([...p.map(x=>x.codigo), ...r.map(x=>x.codigo), ...a.map(x=>x.codigo)]);
+  document.getElementById('kpiTotal').textContent = codesSet.size;
+}
+
+function renderGauge(p){
+  const avg = p.length ? p.reduce((s,x)=>s+x.avance,0)/p.length : 0;
+  const pct = Math.round(avg);
+  const circumference = 251; // approx path length for the arc used
+  const offset = circumference - (circumference * Math.min(pct,100) / 100);
+  document.getElementById('gaugeArc').setAttribute('stroke-dashoffset', offset);
+  const color = pct>=67 ? '#34A853' : pct>=34 ? '#F4B400' : '#E4483C';
+  document.getElementById('gaugeArc').setAttribute('stroke', color);
+  document.getElementById('gaugeText').textContent = pct + '%';
+}
+
+function renderProcesoCharts(p){
+  destroy('procSup'); destroy('procVend'); destroy('procPlan');
+  const bySup = countBy(p,'supervisor');
+  charts.procSup = makeBar(document.getElementById('chartProcesoSupervisor'), bySup.map(x=>x[0]), bySup.map(x=>x[1]));
+  const byVend = countBy(p,'vendedor',10);
+  charts.procVend = makeBar(document.getElementById('chartProcesoVendedor'), byVend.map(x=>x[0]), byVend.map(x=>x[1]));
+  const byPlan = countBy(p,'plan');
+  charts.procPlan = makeDonut(document.getElementById('chartProcesoPlan'), byPlan.map(x=>x[0]), byPlan.map(x=>x[1]));
+}
+
+function renderProcesoTable(p){
+  const rows = [...p].sort((a,b)=>a.avance-b.avance);
+  document.getElementById('tablaProceso').innerHTML = rows.map(x=>`
+    <tr>
+      <td>${x.cliente}</td><td>${x.plan}</td><td class="mono">${x.meta}</td><td class="mono">${x.logrados}</td>
+      <td class="mono">${x.faltante}</td>
+      <td><span class="mini-bar"><span class="mini-bar-fill" style="width:${x.avance}%;background:${x.semaforo==='verde'?'#34A853':x.semaforo==='amarillo'?'#F4B400':'#E4483C'}"></span></span>${x.avance}%</td>
+      <td>${x.supervisor}</td><td>${x.vendedor}</td>
+    </tr>`).join('');
+}
+
+function renderRiesgoCharts(r){
+  destroy('riesgoSup'); destroy('riesgoVend');
+  const bySup = countBy(r,'supervisor');
+  charts.riesgoSup = makeBar(document.getElementById('chartRiesgoSupervisor'), bySup.map(x=>x[0]), bySup.map(x=>x[1]), true, ()=>'#E4483C');
+  const byVend = countBy(r,'vendedor',10);
+  charts.riesgoVend = makeBar(document.getElementById('chartRiesgoVendedor'), byVend.map(x=>x[0]), byVend.map(x=>x[1]), true, ()=>'#E4483C');
+}
+
+function renderRiesgoTable(r){
+  document.getElementById('tablaRiesgo').innerHTML = r.map(x=>`
+    <tr>
+      <td>${x.cliente}</td><td>${x.plan}</td><td class="mono">${x.faltante}</td>
+      <td class="mono">$${x.venta.toFixed(2)}</td><td>${x.supervisor}</td><td>${x.vendedor}</td>
+      <td>${semaforoPill('rojo')}</td>
+    </tr>`).join('');
+}
+
+function renderAcumuladoCharts(a){
+  destroy('mayoJunio'); destroy('acumSup');
+  const mayo = a.filter(x=>x.cumplio_mayo).length;
+  const junio = a.filter(x=>x.cumplio_junio).length;
+  charts.mayoJunio = makeBar(document.getElementById('chartMayoJunio'), ['Mayo','Junio'], [mayo,junio], false, (l)=> l==='Mayo' ? '#3E7CB1' : '#5FA8A0');
+  const bySup = countBy(a,'supervisor');
+  charts.acumSup = makeBar(document.getElementById('chartAcumuladoSupervisor'), bySup.map(x=>x[0]), bySup.map(x=>x[1]), true, ()=>'#34A853');
+}
+
+function renderAcumuladoTable(a){
+  document.getElementById('tablaAcumulado').innerHTML = a.map(x=>`
+    <tr><td>${x.cliente}</td><td>${x.plan}</td><td class="mono">${x.meses}</td><td>${x.supervisor}</td><td>${x.vendedor}</td></tr>
+  `).join('');
+}
+
+function renderHeatmap(p,r,a){
+  const sups = uniqueSorted([...p.map(x=>x.supervisor), ...r.map(x=>x.supervisor), ...a.map(x=>x.supervisor)]);
+  const maxVal = Math.max(1, ...sups.map(s=>Math.max(
+    p.filter(x=>x.supervisor===s).length, r.filter(x=>x.supervisor===s).length, a.filter(x=>x.supervisor===s).length
+  )));
+  function cell(val, hue){
+    if(val===0) return `<td style="color:#5f6b74">0</td>`;
+    const alpha = 0.15 + 0.65*(val/maxVal);
+    return `<td style="background:${hue}${Math.round(alpha*255).toString(16).padStart(2,'0')}; color:#e9eef1">${val}</td>`;
+  }
+  document.getElementById('tablaHeatmap').innerHTML = sups.map(s=>{
+    const vp = p.filter(x=>x.supervisor===s).length;
+    const vr = r.filter(x=>x.supervisor===s).length;
+    const va = a.filter(x=>x.supervisor===s).length;
+    return `<tr><td>${s}</td>${cell(vp,'#F4B400')}${cell(vr,'#E4483C')}${cell(va,'#34A853')}</tr>`;
+  }).join('');
+}
+
+function renderRankings(p,r,a){
+  const combined = {};
+  [...p,...r].forEach(x=>{ combined[x.supervisor] = (combined[x.supervisor]||0)+1; });
+  const supRank = Object.entries(combined).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const maxSup = supRank.length ? supRank[0][1] : 1;
+  document.getElementById('rankSupervisores').innerHTML = supRank.map((x,i)=>`
+    <div class="rank-row">
+      <span class="rank-idx">${String(i+1).padStart(2,'0')}</span>
+      <div>
+        <div class="rank-name">${x[0]}</div>
+        <div class="rank-bar-track"><div class="rank-bar-fill" style="width:${(x[1]/maxSup*100)}%"></div></div>
+      </div>
+      <span class="rank-value">${x[1]}</span>
+    </div>`).join('');
+
+  const combinedV = {};
+  [...p,...r].forEach(x=>{ combinedV[x.vendedor] = (combinedV[x.vendedor]||0)+1; });
+  const vendRank = Object.entries(combinedV).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const maxVend = vendRank.length ? vendRank[0][1] : 1;
+  document.getElementById('rankVendedores').innerHTML = vendRank.map((x,i)=>`
+    <div class="rank-row">
+      <span class="rank-idx">${String(i+1).padStart(2,'0')}</span>
+      <div>
+        <div class="rank-name">${x[0]}</div>
+        <div class="rank-bar-track"><div class="rank-bar-fill" style="width:${(x[1]/maxVend*100)}%"></div></div>
+      </div>
+      <span class="rank-value">${x[1]}</span>
+    </div>`).join('');
+}
+
+function renderAll(){
+  const p = getFiltered(DATA.proceso);
+  const r = getFiltered(DATA.riesgo);
+  const a = getFiltered(DATA.acumulado);
+  renderKPIs(p,r,a);
+  renderGauge(p);
+  renderProcesoCharts(p);
+  renderProcesoTable(p);
+  renderRiesgoCharts(r);
+  renderRiesgoTable(r);
+  renderAcumuladoCharts(a);
+  renderAcumuladoTable(a);
+  renderHeatmap(p,r,a);
+  renderRankings(p,r,a);
+}
+
+document.getElementById('fecha-actualizacion').textContent =
+  'Periodo evaluado: Julio 2026 · Actualizado: ' + new Date().toLocaleDateString('es-EC', {year:'numeric', month:'long', day:'numeric'});
+
+initFilters();
+renderAll();
+</script>
+</body>
+</html>
